@@ -18,7 +18,6 @@ const RuleFormPage: React.FC = () => {
     name: '',
     description: '',
     ruleConditionDescription: '',
-    priority: 50,
     isActive: true,
   });
 
@@ -224,61 +223,34 @@ const RuleFormPage: React.FC = () => {
             </p>
           </Card>
 
-          {/* 优先级和状态 */}
+          {/* 规则状态 */}
           <Card className="p-6">
-            <h2 className="text-lg font-semibold mb-4">其他设置</h2>
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  优先级
-                  <span className="text-gray-500 text-xs ml-2">(0-100，数值越大优先级越高)</span>
+            <h2 className="text-lg font-semibold mb-4">规则状态</h2>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                设置规则是否生效
+              </label>
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    checked={formData.isActive}
+                    onChange={() => setFormData({ ...formData, isActive: true })}
+                    className="w-4 h-4"
+                  />
+                  <Badge variant="success">启用</Badge>
+                  <span className="text-sm text-gray-600">规则生效</span>
                 </label>
-                <Input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={formData.priority}
-                  onChange={(e) => setFormData({ ...formData, priority: parseInt(e.target.value) || 0 })}
-                />
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1 bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-blue-600 h-2 rounded-full transition-all"
-                      style={{ width: `${formData.priority}%` }}
-                    />
-                  </div>
-                  <span className="text-sm font-medium text-gray-700 w-12 text-right">
-                    {formData.priority}
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  规则状态
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    checked={!formData.isActive}
+                    onChange={() => setFormData({ ...formData, isActive: false })}
+                    className="w-4 h-4"
+                  />
+                  <Badge variant="secondary">禁用</Badge>
+                  <span className="text-sm text-gray-600">规则不生效</span>
                 </label>
-                <div className="flex items-center gap-4 mt-2">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      checked={formData.isActive}
-                      onChange={() => setFormData({ ...formData, isActive: true })}
-                      className="w-4 h-4"
-                    />
-                    <Badge variant="success">启用</Badge>
-                    <span className="text-sm text-gray-600">规则生效</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      checked={!formData.isActive}
-                      onChange={() => setFormData({ ...formData, isActive: false })}
-                      className="w-4 h-4"
-                    />
-                    <Badge variant="secondary">禁用</Badge>
-                    <span className="text-sm text-gray-600">规则不生效</span>
-                  </label>
-                </div>
               </div>
             </div>
           </Card>
