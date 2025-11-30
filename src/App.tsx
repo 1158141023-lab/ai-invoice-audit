@@ -1,0 +1,52 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { useAuthStore } from '@/store/authStore'
+import LoginPage from '@/pages/LoginPage'
+import DashboardLayout from '@/layouts/DashboardLayout'
+import HomePage from '@/pages/HomePage'
+import UploadPage from '@/pages/UploadPage'
+import InvoiceListPage from '@/pages/InvoiceListPage'
+import InvoiceDetailPage from '@/pages/InvoiceDetailPage'
+import ExceptionPage from '@/pages/ExceptionPage'
+import RuleConfigPage from '@/pages/RuleConfigPage'
+import RuleCategoryPage from '@/pages/RuleCategoryPage'
+import UserManagePage from '@/pages/UserManagePage'
+import RecordQueryPage from './pages/RecordQueryPage';
+import StatisticsPage from './pages/StatisticsPage';
+import RiskEnterprisePage from './pages/RiskEnterprisePage';
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  return isAuthenticated ? <>{children}</> : <Navigate to="/login" />
+}
+
+function App() {
+  return (
+    <Router>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<HomePage />} />
+          <Route path="upload" element={<UploadPage />} />
+          <Route path="invoices" element={<InvoiceListPage />} />
+          <Route path="invoices/:id" element={<InvoiceDetailPage />} />
+          <Route path="exceptions" element={<ExceptionPage />} />
+          <Route path="rules" element={<RuleConfigPage />} />
+          <Route path="rule-categories" element={<RuleCategoryPage />} />
+          <Route path="users" element={<UserManagePage />} />
+          <Route path="records" element={<RecordQueryPage />} />
+          <Route path="statistics" element={<StatisticsPage />} />
+          <Route path="risk-enterprises" element={<RiskEnterprisePage />} />
+        </Route>
+      </Routes>
+    </Router>
+  )
+}
+
+export default App
