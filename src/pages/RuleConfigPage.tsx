@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -5,6 +6,7 @@ import { Plus, Edit, Copy, Trash2 } from 'lucide-react'
 import { mockRules } from '@/data/mockData'
 
 const RuleConfigPage = () => {
+  const navigate = useNavigate();
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -12,7 +14,7 @@ const RuleConfigPage = () => {
           <h1 className="text-2xl font-bold text-gray-900">审核规则配置</h1>
           <p className="text-gray-600 mt-1">管理发票审核规则</p>
         </div>
-        <Button>
+        <Button onClick={() => navigate('/rules/new')}>
           <Plus size={18} className="mr-2" />
           新增规则
         </Button>
@@ -48,13 +50,26 @@ const RuleConfigPage = () => {
                 <TableCell>{rule.createdByName}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="sm">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => navigate(`/rules/edit/${rule.id}`)}
+                      title="编辑"
+                    >
                       <Edit size={16} />
                     </Button>
-                    <Button variant="ghost" size="sm">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      title="复制"
+                    >
                       <Copy size={16} />
                     </Button>
-                    <Button variant="ghost" size="sm">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      title="删除"
+                    >
                       <Trash2 size={16} />
                     </Button>
                   </div>
