@@ -67,8 +67,7 @@ export const mockRules: AuditRule[] = [
     conditions: [
       { field: 'amount', operator: '>', value: 10000 }
     ],
-    firstReviewNode: '财务主管审核',
-    secondReviewNode: '财务总监审批',
+    auditStatus: '待复审',
     isActive: true,
     createdBy: '1',
     createdByName: '管理员',
@@ -83,7 +82,7 @@ export const mockRules: AuditRule[] = [
     conditions: [
       { field: 'purchaserName', operator: 'equals', value: '上海某某科技有限公司' }
     ],
-    firstReviewNode: 'AI智能审核',
+    auditStatus: '完成',
     isActive: true,
     createdBy: '1',
     createdByName: '管理员',
@@ -99,8 +98,7 @@ export const mockRules: AuditRule[] = [
       { field: 'category', operator: 'equals', value: '业务招待费' },
       { field: 'amount', operator: '>', value: 1000 }
     ],
-    firstReviewNode: '部门主管审核',
-    secondReviewNode: '财务主管审核',
+    auditStatus: '待初审',
     isActive: true,
     createdBy: '1',
     createdByName: '管理员',

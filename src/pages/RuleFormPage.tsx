@@ -24,8 +24,7 @@ const RuleFormPage: React.FC = () => {
     description: '',
     ruleConditionDescription: '',
     expenseCategories: [] as string[],
-    firstReviewNode: '',
-    secondReviewNode: '',
+    auditStatus: '待初审' as '待初审' | '待复审' | '完成',
     isActive: true,
   });
 
@@ -51,16 +50,11 @@ const RuleFormPage: React.FC = () => {
     '其他',
   ];
 
-  // 审核节点选项
-  const reviewNodeOptions = [
-    'AI智能审核',
-    '部门主管审核',
-    '财务主管审核',
-    '总经理审批',
-    '财务总监审批',
-    '人工复核',
-    '风控审核',
-    '自动通过',
+  // 审核状态选项
+  const auditStatusOptions: Array<'待初审' | '待复审' | '完成'> = [
+    '待初审',
+    '待复审',
+    '完成',
   ];
 
   // 加载规则分类
@@ -92,8 +86,7 @@ const RuleFormPage: React.FC = () => {
             description: rule.description,
             ruleConditionDescription: rule.ruleConditionDescription || rule.description,
             expenseCategories: rule.expenseCategories || [],
-            firstReviewNode: rule.firstReviewNode || '',
-            secondReviewNode: rule.secondReviewNode || '',
+            auditStatus: rule.auditStatus,
             isActive: rule.isActive,
           });
         } else {
@@ -153,8 +146,7 @@ const RuleFormPage: React.FC = () => {
         description: formData.description,
         ruleConditionDescription: formData.ruleConditionDescription,
         expenseCategories: formData.expenseCategories,
-        firstReviewNode: formData.firstReviewNode,
-        secondReviewNode: formData.secondReviewNode,
+        auditStatus: formData.auditStatus,
         conditions: [], // 暂时使用空数组
         isActive: formData.isActive,
       };
@@ -531,61 +523,39 @@ const RuleFormPage: React.FC = () => {
             </div>
           </Card>
 
-          {/* 审核节点配置 */}
+          {/* 审核状态配置 */}
           <Card className="p-6">
-            <h2 className="text-lg font-semibold mb-4">审核节点配置</h2>
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  初审节点
-                  <span className="text-gray-500 text-xs ml-2">(规则触发后第一个审核节点)</span>
-                </label>
-                <select
-                  value={formData.firstReviewNode}
-                  onChange={(e) => setFormData({ ...formData, firstReviewNode: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">请选择初审节点</option>
-                  {reviewNodeOptions.map(node => (
-                    <option key={node} value={node}>{node}</option>
-                  ))}
-                </select>
-                {formData.firstReviewNode && (
-                  <div className="mt-2">
-                    <Badge variant="default" className="text-xs">
-                      {formData.firstReviewNode}
-                    </Badge>
-                  </div>
-                )}
+            <h2 className="text-lg font-semibold mb-4">审核状态</h2>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                当前审核状态 <span className="text-red-500">*</span>
+              </label>
+              <div className="grid grid-cols-3 gap-3">
+                {auditStatusOptions.map(status => (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => setFormData({ ...formData, auditStatus: status })}
+                    className={`
+                      p-4 rounded-lg border-2 transition-all text-center font-medium
+                      ${formData.auditStatus === status
+                        ? status === '待初审' 
+                          ? 'bg-blue-50 border-blue-500 text-blue-700'
+                          : status === '待复审'
+                          ? 'bg-orange-50 border-orange-500 text-orange-700'
+                          : 'bg-green-50 border-green-500 text-green-700'
+                        : 'bg-white border-gray-200 hover:border-gray-300 text-gray-700'
+                      }
+                    `}
+                  >
+                    {status}
+                  </button>
+                ))}
               </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  复审节点
-                  <span className="text-gray-500 text-xs ml-2">(初审后的第二个审核节点)</span>
-                </label>
-                <select
-                  value={formData.secondReviewNode}
-                  onChange={(e) => setFormData({ ...formData, secondReviewNode: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">请选择复审节点</option>
-                  {reviewNodeOptions.map(node => (
-                    <option key={node} value={node}>{node}</option>
-                  ))}
-                </select>
-                {formData.secondReviewNode && (
-                  <div className="mt-2">
-                    <Badge variant="default" className="text-xs">
-                      {formData.secondReviewNode}
-                    </Badge>
-                  </div>
-                )}
-              </div>
+              <p className="text-xs text-gray-500 mt-3">
+                💡 提示：待初审表示规则刚创建需要初步审核；待复审表示初审通过需要复核；完成表示所有审核已完成。
+              </p>
             </div>
-            <p className="text-xs text-gray-500 mt-4">
-              💡 提示：可选配置，不选择则跟随系统默认审核流程。初审节点通常为第一层审核，复审节点为更高层级的复核审批。
-            </p>
           </Card>
 
           {/* 规则判断条件 */}

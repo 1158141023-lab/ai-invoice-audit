@@ -6,6 +6,8 @@ export type AuditResult = 'pass' | 'fail' | 'pending'
 
 export type RuleCategory = '基础验证类' | '金额合规类' | '发票信息类' | '业务规则类' | '合规性控制类' | '日常生活开支类' | '高风险控制类' | '补充材料类' | '审批合同类'
 
+export type AuditStatus = '待初审' | '待复审' | '完成'
+
 export type UserRole = 'admin' | 'auditor' | 'operator'
 
 export interface User {
@@ -48,8 +50,7 @@ export interface AuditRule {
   conditions: RuleCondition[]
   ruleConditionDescription?: string  // 规则判断条件描述（纯文本）
   expenseCategories?: string[]        // 适用的费用分类
-  firstReviewNode?: string            // 初审节点
-  secondReviewNode?: string           // 复审节点
+  auditStatus: AuditStatus            // 审核状态
   isActive: boolean
   createdBy: string
   createdByName: string

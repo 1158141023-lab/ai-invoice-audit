@@ -51,8 +51,7 @@ const RuleConfigPage = () => {
               <TableHead>规则分类</TableHead>
               <TableHead>规则名称</TableHead>
               <TableHead>描述</TableHead>
-              <TableHead>初审节点</TableHead>
-              <TableHead>复审节点</TableHead>
+              <TableHead>审核状态</TableHead>
               <TableHead>状态</TableHead>
               <TableHead>创建人</TableHead>
               <TableHead>操作</TableHead>
@@ -67,18 +66,16 @@ const RuleConfigPage = () => {
                 <TableCell className="font-medium">{rule.name}</TableCell>
                 <TableCell className="max-w-xs truncate">{rule.description}</TableCell>
                 <TableCell>
-                  {rule.firstReviewNode ? (
-                    <Badge variant="default" className="text-xs">{rule.firstReviewNode}</Badge>
-                  ) : (
-                    <span className="text-gray-400 text-xs">未设置</span>
-                  )}
-                </TableCell>
-                <TableCell>
-                  {rule.secondReviewNode ? (
-                    <Badge variant="default" className="text-xs">{rule.secondReviewNode}</Badge>
-                  ) : (
-                    <span className="text-gray-400 text-xs">未设置</span>
-                  )}
+                  <Badge 
+                    variant={
+                      rule.auditStatus === '待初审' ? 'default' :
+                      rule.auditStatus === '待复审' ? 'outline' :
+                      'success'
+                    }
+                    className="text-xs"
+                  >
+                    {rule.auditStatus}
+                  </Badge>
                 </TableCell>
                 <TableCell>
                   <Badge variant={rule.isActive ? 'success' : 'secondary'}>
