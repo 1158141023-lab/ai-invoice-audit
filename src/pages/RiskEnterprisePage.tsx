@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Plus, Download, Filter, AlertTriangle, Shield, Eye, FileWarning } from 'lucide-react';
 import { Button } from '../components/ui/Button';
@@ -21,11 +21,7 @@ const RiskEnterprisePage: React.FC = () => {
   const pageSize = 10;
 
   // 加载数据
-  useEffect(() => {
-    loadData();
-  }, [listTypeFilter, riskLevelFilter, searchTerm, currentPage]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const params: any = {
@@ -49,7 +45,26 @@ const RiskEnterprisePage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [listTypeFilter, riskLevelFilter, searchTerm, currentPage]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  // 监听页面可见性，返回时刷新数据
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        loadData();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [loadData]);
 
   const getListTypeBadge = (listType: string) => {
     const config: Record<string, { variant: any; icon: any }> = {
