@@ -1,19 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, Plus, X, AlertCircle, HelpCircle } from 'lucide-react';
+import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { mockRuleCategories } from '../data/mockData';
-
-interface RuleCondition {
-  id: string;
-  field: string;
-  operator: string;
-  value: string;
-  dataType: string;
-}
 
 const RuleFormPage: React.FC = () => {
   const navigate = useNavigate();
@@ -25,10 +17,10 @@ const RuleFormPage: React.FC = () => {
     category: '',
     name: '',
     description: '',
+    ruleConditionDescription: '',
     priority: 50,
     isActive: true,
     action: 'flag' as 'flag' | 'reject' | 'approve' | 'review',
-    conditions: [] as RuleCondition[],
   });
 
   const [error, setError] = useState('');
@@ -42,59 +34,6 @@ const RuleFormPage: React.FC = () => {
     { value: 'reject', label: '自动拒绝', color: 'bg-red-100 text-red-800', desc: '直接拒绝发票' },
     { value: 'approve', label: '自动通过', color: 'bg-green-100 text-green-800', desc: '直接通过发票' },
   ];
-
-  // 可选字段
-  const availableFields = [
-    { value: 'amount', label: '发票金额', dataType: 'number' },
-    { value: 'tax_amount', label: '税额', dataType: 'number' },
-    { value: 'purchaser_name', label: '购买方名称', dataType: 'string' },
-    { value: 'seller_name', label: '销售方名称', dataType: 'string' },
-    { value: 'seller_tax_id', label: '销售方税号', dataType: 'string' },
-    { value: 'issue_date', label: '开票日期', dataType: 'date' },
-    { value: 'invoice_type', label: '发票类型', dataType: 'string' },
-    { value: 'supplier_in_risk_list', label: '销售方在风险名单', dataType: 'boolean' },
-    { value: 'supplier_risk_level', label: '销售方风险等级', dataType: 'string' },
-    { value: 'supplier_risk_score', label: '销售方风险评分', dataType: 'number' },
-  ];
-
-  // 操作符选项
-  const getOperators = (dataType: string) => {
-    switch (dataType) {
-      case 'number':
-        return [
-          { value: 'gt', label: '大于 (>)' },
-          { value: 'gte', label: '大于等于 (≥)' },
-          { value: 'lt', label: '小于 (<)' },
-          { value: 'lte', label: '小于等于 (≤)' },
-          { value: 'eq', label: '等于 (=)' },
-          { value: 'ne', label: '不等于 (≠)' },
-          { value: 'between', label: '介于之间' },
-        ];
-      case 'string':
-        return [
-          { value: 'eq', label: '等于' },
-          { value: 'ne', label: '不等于' },
-          { value: 'contains', label: '包含' },
-          { value: 'not_contains', label: '不包含' },
-          { value: 'starts_with', label: '开头是' },
-          { value: 'ends_with', label: '结尾是' },
-          { value: 'regex', label: '正则匹配' },
-        ];
-      case 'boolean':
-        return [
-          { value: 'eq', label: '等于' },
-        ];
-      case 'date':
-        return [
-          { value: 'gt', label: '晚于' },
-          { value: 'lt', label: '早于' },
-          { value: 'eq', label: '等于' },
-          { value: 'between', label: '介于之间' },
-        ];
-      default:
-        return [];
-    }
-  };
 
   // 加载规则分类
   useEffect(() => {
@@ -128,51 +67,6 @@ const RuleFormPage: React.FC = () => {
     }
   };
 
-  // 添加条件
-  const addCondition = () => {
-    const newCondition: RuleCondition = {
-      id: Date.now().toString(),
-      field: 'amount',
-      operator: 'gt',
-      value: '',
-      dataType: 'number',
-    };
-    setFormData({
-      ...formData,
-      conditions: [...formData.conditions, newCondition],
-    });
-  };
-
-  // 更新条件
-  const updateCondition = (id: string, updates: Partial<RuleCondition>) => {
-    setFormData({
-      ...formData,
-      conditions: formData.conditions.map(cond =>
-        cond.id === id ? { ...cond, ...updates } : cond
-      ),
-    });
-  };
-
-  // 删除条件
-  const removeCondition = (id: string) => {
-    setFormData({
-      ...formData,
-      conditions: formData.conditions.filter(cond => cond.id !== id),
-    });
-  };
-
-  // 字段变更时更新数据类型
-  const handleFieldChange = (conditionId: string, field: string) => {
-    const selectedField = availableFields.find(f => f.value === field);
-    if (selectedField) {
-      updateCondition(conditionId, {
-        field,
-        dataType: selectedField.dataType,
-        operator: getOperators(selectedField.dataType)[0]?.value || 'eq',
-        value: '',
-      });
-    }
-  };
 
   // 表单验证
   const validateForm = () => {
@@ -188,16 +82,9 @@ const RuleFormPage: React.FC = () => {
       setError('请输入规则描述');
       return false;
     }
-    if (formData.conditions.length === 0) {
-      setError('请至少添加一个规则条件');
+    if (!formData.ruleConditionDescription.trim()) {
+      setError('请输入规则判断条件');
       return false;
-    }
-    // 验证所有条件的值都已填写
-    for (const cond of formData.conditions) {
-      if (!cond.value.trim()) {
-        setError('请填写所有条件的值');
-        return false;
-      }
     }
     return true;
   };
@@ -239,12 +126,6 @@ const RuleFormPage: React.FC = () => {
     }
   };
 
-  // 生成条件描述
-  const getConditionDescription = (condition: RuleCondition) => {
-    const field = availableFields.find(f => f.value === condition.field);
-    const operator = getOperators(condition.dataType).find(op => op.value === condition.operator);
-    return `${field?.label || condition.field} ${operator?.label || condition.operator} ${condition.value}`;
-  };
 
   if (loading && isEditMode) {
     return (
@@ -335,113 +216,21 @@ const RuleFormPage: React.FC = () => {
             </div>
           </Card>
 
-          {/* 规则条件 */}
+          {/* 规则判断条件 */}
           <Card className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-semibold">规则条件</h2>
-                <p className="text-sm text-gray-500 mt-1">配置规则的触发条件，所有条件需同时满足</p>
-              </div>
-              <Button type="button" onClick={addCondition} variant="outline">
-                <Plus className="h-4 w-4 mr-2" />
-                添加条件
-              </Button>
-            </div>
-
-            {formData.conditions.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                <HelpCircle className="h-12 w-12 mx-auto mb-2 text-gray-400" />
-                <p>暂无条件，请点击"添加条件"按钮添加</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {formData.conditions.map((condition, index) => (
-                  <div key={condition.id} className="bg-gray-50 p-4 rounded-lg">
-                    <div className="flex items-start gap-3">
-                      <div className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-medium">
-                        {index + 1}
-                      </div>
-                      
-                      <div className="flex-1 grid grid-cols-3 gap-3">
-                        {/* 字段选择 */}
-                        <div>
-                          <label className="block text-xs text-gray-600 mb-1">字段</label>
-                          <select
-                            value={condition.field}
-                            onChange={(e) => handleFieldChange(condition.id, e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          >
-                            {availableFields.map(field => (
-                              <option key={field.value} value={field.value}>
-                                {field.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        {/* 操作符选择 */}
-                        <div>
-                          <label className="block text-xs text-gray-600 mb-1">操作符</label>
-                          <select
-                            value={condition.operator}
-                            onChange={(e) => updateCondition(condition.id, { operator: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          >
-                            {getOperators(condition.dataType).map(op => (
-                              <option key={op.value} value={op.value}>
-                                {op.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        {/* 值输入 */}
-                        <div>
-                          <label className="block text-xs text-gray-600 mb-1">值</label>
-                          {condition.dataType === 'boolean' ? (
-                            <select
-                              value={condition.value}
-                              onChange={(e) => updateCondition(condition.id, { value: e.target.value })}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            >
-                              <option value="">请选择</option>
-                              <option value="true">是/True</option>
-                              <option value="false">否/False</option>
-                            </select>
-                          ) : (
-                            <Input
-                              type={condition.dataType === 'number' ? 'number' : 'text'}
-                              value={condition.value}
-                              onChange={(e) => updateCondition(condition.id, { value: e.target.value })}
-                              placeholder={
-                                condition.dataType === 'number' ? '输入数字' :
-                                condition.dataType === 'date' ? 'YYYY-MM-DD' :
-                                '输入值'
-                              }
-                              className="text-sm"
-                            />
-                          )}
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => removeCondition(condition.id)}
-                        className="flex-shrink-0 text-red-500 hover:text-red-700 mt-6"
-                      >
-                        <X className="h-5 w-5" />
-                      </button>
-                    </div>
-
-                    {/* 条件描述 */}
-                    <div className="mt-3 ml-11 text-sm text-gray-600 bg-white px-3 py-2 rounded border border-gray-200">
-                      <span className="font-medium">条件描述：</span>
-                      {getConditionDescription(condition)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <h2 className="text-lg font-semibold mb-4">规则判断条件 <span className="text-red-500">*</span></h2>
+            <p className="text-sm text-gray-500 mb-4">描述规则的具体判断条件和逻辑</p>
+            <textarea
+              value={formData.ruleConditionDescription}
+              onChange={(e) => setFormData({ ...formData, ruleConditionDescription: e.target.value })}
+              rows={6}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="例如：&#10;1. 发票金额大于10000元&#10;2. 销售方在风险名单中&#10;3. 发票类型为增值税专用发票且税额超过限额"
+              required
+            />
+            <p className="text-xs text-gray-500 mt-2">
+              💡 提示：请详细描述规则的判断逻辑，包括字段、条件和阈值等信息
+            </p>
           </Card>
 
           {/* 触发动作 */}
