@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, AlertCircle, Info, Shield, Check } from 'lucide-react';
+import { ArrowLeft, Save, AlertCircle, Info, Shield, Check, ChevronRight, ChevronDown } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
@@ -23,6 +23,9 @@ const UserRoleFormPage: React.FC = () => {
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [expandedCategories, setExpandedCategories] = useState<string[]>(
+    permissionCategories.map(cat => cat.name) // 默认全部展开
+  );
 
   // 权限分类和列表
   const permissionCategories = [
@@ -274,6 +277,20 @@ const UserRoleFormPage: React.FC = () => {
     return selected.length > 0 && selected.length < category.permissions.length;
   };
 
+  // 切换分类展开/折叠
+  const toggleCategoryExpanded = (categoryName: string) => {
+    setExpandedCategories(prev =>
+      prev.includes(categoryName)
+        ? prev.filter(name => name !== categoryName)
+        : [...prev, categoryName]
+    );
+  };
+
+  // 判断分类是否展开
+  const isCategoryExpanded = (categoryName: string) => {
+    return expandedCategories.includes(categoryName);
+  };
+
   if (loading && isEditMode) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -443,74 +460,135 @@ const UserRoleFormPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-6">
-              {permissionCategories.map((category) => {
+            {/* 树状结构 */}
+            <div className="border border-gray-200 rounded-lg">
+              {permissionCategories.map((category, catIndex) => {
                 const isAllSelected = isCategorySelected(category);
                 const isPartiallySelected = isCategoryPartiallySelected(category);
+                const isExpanded = isCategoryExpanded(category.name);
+                const selectedCount = category.permissions.filter(p => formData.permissions.includes(p.id)).length;
 
                 return (
-                  <div key={category.name} className="border border-gray-200 rounded-lg p-4">
-                    {/* 分类标题 */}
-                    <div className="flex items-center justify-between mb-3">
-                      <label className="flex items-center gap-3 cursor-pointer">
-                        <div className="relative">
-                          <input
-                            type="checkbox"
-                            checked={isAllSelected}
-                            onChange={() => toggleCategory(category)}
-                            className="w-5 h-5"
-                          />
-                          {isPartiallySelected && !isAllSelected && (
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                              <div className="w-2 h-2 bg-blue-600 rounded-sm"></div>
-                            </div>
-                          )}
-                        </div>
-                        <span className="font-medium text-gray-900">{category.name}</span>
-                        <Badge variant="outline" className="text-xs">
-                          {category.permissions.filter(p => formData.permissions.includes(p.id)).length} / {category.permissions.length}
-                        </Badge>
-                      </label>
+                  <div 
+                    key={category.name} 
+                    className={catIndex !== permissionCategories.length - 1 ? 'border-b border-gray-200' : ''}
+                  >
+                    {/* 分类节点 */}
+                    <div className="flex items-center gap-2 p-3 hover:bg-gray-50">
+                      {/* 展开/折叠按钮 */}
+                      <button
+                        type="button"
+                        onClick={() => toggleCategoryExpanded(category.name)}
+                        className="p-1 hover:bg-gray-200 rounded transition-colors"
+                      >
+                        {isExpanded ? (
+                          <ChevronDown className="h-4 w-4 text-gray-600" />
+                        ) : (
+                          <ChevronRight className="h-4 w-4 text-gray-600" />
+                        )}
+                      </button>
+
+                      {/* 分类复选框 */}
+                      <div className="relative">
+                        <input
+                          type="checkbox"
+                          checked={isAllSelected}
+                          onChange={() => toggleCategory(category)}
+                          className="w-4 h-4 cursor-pointer"
+                        />
+                        {isPartiallySelected && !isAllSelected && (
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div className="w-2 h-2 bg-blue-600 rounded-sm"></div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 分类名称 */}
+                      <span 
+                        className="font-medium text-gray-900 flex-1 cursor-pointer select-none"
+                        onClick={() => toggleCategoryExpanded(category.name)}
+                      >
+                        {category.name}
+                      </span>
+
+                      {/* 统计标签 */}
+                      <Badge 
+                        variant={selectedCount === 0 ? 'outline' : selectedCount === category.permissions.length ? 'default' : 'secondary'}
+                        className="text-xs"
+                      >
+                        {selectedCount}/{category.permissions.length}
+                      </Badge>
+
+                      {/* 全选按钮 */}
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleCategory(category)}
+                        className="text-xs h-7 px-2"
                       >
-                        {isAllSelected ? '取消全选' : '全选'}
+                        {isAllSelected ? '取消' : '全选'}
                       </Button>
                     </div>
 
-                    {/* 权限列表 */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 ml-8">
-                      {category.permissions.map((permission) => (
-                        <label
-                          key={permission.id}
-                          className={`
-                            flex items-start gap-3 p-3 border rounded-lg cursor-pointer transition-all
-                            ${formData.permissions.includes(permission.id)
-                              ? 'border-blue-500 bg-blue-50'
-                              : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                            }
-                          `}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={formData.permissions.includes(permission.id)}
-                            onChange={() => togglePermission(permission.id)}
-                            className="mt-1 w-4 h-4"
-                          />
-                          <div className="flex-1">
-                            <div className="font-medium text-sm text-gray-900">
-                              {permission.name}
+                    {/* 权限子节点 */}
+                    {isExpanded && (
+                      <div className="bg-gray-50">
+                        {category.permissions.map((permission, permIndex) => {
+                          const isLast = permIndex === category.permissions.length - 1;
+                          
+                          return (
+                            <div 
+                              key={permission.id}
+                              className={`flex items-start gap-2 py-2 pl-12 pr-4 hover:bg-gray-100 transition-colors ${
+                                !isLast ? 'border-b border-gray-200' : ''
+                              }`}
+                            >
+                              {/* 树线 */}
+                              <div className="relative flex items-start pt-1">
+                                <div className="absolute left-[-20px] top-0 bottom-0 w-px bg-gray-300"></div>
+                                <div className="absolute left-[-20px] top-3 w-4 h-px bg-gray-300"></div>
+                              </div>
+
+                              {/* 权限复选框 */}
+                              <input
+                                type="checkbox"
+                                checked={formData.permissions.includes(permission.id)}
+                                onChange={() => togglePermission(permission.id)}
+                                className="mt-1 w-4 h-4 cursor-pointer flex-shrink-0"
+                              />
+
+                              {/* 权限信息 */}
+                              <label 
+                                className="flex-1 cursor-pointer select-none"
+                                onClick={() => togglePermission(permission.id)}
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span className={`text-sm font-medium ${
+                                    formData.permissions.includes(permission.id) 
+                                      ? 'text-blue-700' 
+                                      : 'text-gray-900'
+                                  }`}>
+                                    {permission.name}
+                                  </span>
+                                  {formData.permissions.includes(permission.id) && (
+                                    <Check className="h-3.5 w-3.5 text-blue-600" />
+                                  )}
+                                </div>
+                                <div className="text-xs text-gray-600 mt-0.5">
+                                  {permission.description}
+                                </div>
+                              </label>
+
+                              {/* 权限ID */}
+                              <code className="text-xs text-gray-500 bg-white px-2 py-0.5 rounded border border-gray-200 flex-shrink-0">
+                                {permission.id}
+                              </code>
                             </div>
-                            <div className="text-xs text-gray-600 mt-0.5">
-                              {permission.description}
-                            </div>
-                          </div>
-                        </label>
-                      ))}
-                    </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
               })}
