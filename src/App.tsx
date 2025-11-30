@@ -13,6 +13,7 @@ import UserManagePage from '@/pages/UserManagePage'
 import UserAccountPage from '@/pages/UserAccountPage'
 import UserAccountFormPage from '@/pages/UserAccountFormPage'
 import UserRolePage from '@/pages/UserRolePage'
+import UserRoleFormPage from '@/pages/UserRoleFormPage'
 import RecordQueryPage from './pages/RecordQueryPage';
 import StatisticsPage from './pages/StatisticsPage';
 import RiskEnterprisePage from './pages/RiskEnterprisePage';
@@ -55,6 +56,8 @@ function App() {
           <Route path="users/accounts/new" element={<UserAccountFormPage />} />
           <Route path="users/accounts/edit/:id" element={<UserAccountFormPage />} />
           <Route path="users/roles" element={<UserRolePage />} />
+          <Route path="users/roles/new" element={<UserRoleFormPage />} />
+          <Route path="users/roles/edit/:id" element={<UserRoleFormPage />} />
           <Route path="records" element={<RecordQueryPage />} />
           <Route path="statistics" element={<StatisticsPage />} />
           <Route path="risk-enterprises" element={<RiskEnterprisePage />} />

@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Plus, Edit, Trash2, Shield } from 'lucide-react'
 
 const UserRolePage = () => {
+  const navigate = useNavigate();
   // 模拟角色数据
   const [roles] = useState([
     { 
@@ -66,7 +68,7 @@ const UserRolePage = () => {
           <h1 className="text-2xl font-bold text-gray-900">用户角色管理</h1>
           <p className="text-gray-600 mt-1">管理用户角色和权限配置</p>
         </div>
-        <Button>
+        <Button onClick={() => navigate('/users/roles/new')}>
           <Plus size={18} className="mr-2" />
           新增角色
         </Button>
@@ -162,6 +164,7 @@ const UserRolePage = () => {
                     <Button 
                       variant="ghost" 
                       size="sm"
+                      onClick={() => navigate(`/users/roles/edit/${role.id}`)}
                       title="编辑"
                     >
                       <Edit size={16} />
