@@ -94,6 +94,10 @@ const RuleFormPage: React.FC = () => {
       setError('请输入规则判断条件');
       return false;
     }
+    if (formData.expenseCategories.length === 0) {
+      setError('请至少选择一个适用的费用分类');
+      return false;
+    }
     return true;
   };
 
@@ -224,10 +228,10 @@ const RuleFormPage: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  适用的费用分类
-                  <span className="text-gray-500 text-xs ml-2">(可多选，不选则适用于所有分类)</span>
+                  适用的费用分类 <span className="text-red-500">*</span>
+                  <span className="text-gray-500 text-xs ml-2">(可多选)</span>
                 </label>
-                <div className="border border-gray-300 rounded-lg p-3 max-h-48 overflow-y-auto">
+                <div className="border border-gray-300 rounded-lg p-3 max-h-48 overflow-y-auto bg-gray-50">
                   <div className="grid grid-cols-3 gap-2">
                     {expenseCategoryOptions.map(option => (
                       <label key={option} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
@@ -254,23 +258,32 @@ const RuleFormPage: React.FC = () => {
                     ))}
                   </div>
                 </div>
-                {formData.expenseCategories.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {formData.expenseCategories.map(cat => (
-                      <Badge key={cat} variant="default" className="text-xs">
-                        {cat}
-                        <button
-                          type="button"
-                          onClick={() => setFormData({
-                            ...formData,
-                            expenseCategories: formData.expenseCategories.filter(c => c !== cat)
-                          })}
-                          className="ml-1 hover:text-red-600"
-                        >
-                          ×
-                        </button>
-                      </Badge>
-                    ))}
+                {formData.expenseCategories.length === 0 ? (
+                  <p className="text-xs text-red-500 mt-2">
+                    ⚠️ 请至少选择一个费用分类
+                  </p>
+                ) : (
+                  <div className="mt-2">
+                    <p className="text-xs text-gray-500 mb-2">
+                      已选择 {formData.expenseCategories.length} 个分类：
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {formData.expenseCategories.map(cat => (
+                        <Badge key={cat} variant="default" className="text-xs">
+                          {cat}
+                          <button
+                            type="button"
+                            onClick={() => setFormData({
+                              ...formData,
+                              expenseCategories: formData.expenseCategories.filter(c => c !== cat)
+                            })}
+                            className="ml-1 hover:text-red-600"
+                          >
+                            ×
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
