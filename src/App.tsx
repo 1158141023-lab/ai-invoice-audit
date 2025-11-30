@@ -11,6 +11,7 @@ import RuleConfigPage from '@/pages/RuleConfigPage'
 import RuleCategoryPage from '@/pages/RuleCategoryPage'
 import UserManagePage from '@/pages/UserManagePage'
 import UserAccountPage from '@/pages/UserAccountPage'
+import UserAccountFormPage from '@/pages/UserAccountFormPage'
 import UserRolePage from '@/pages/UserRolePage'
 import RecordQueryPage from './pages/RecordQueryPage';
 import StatisticsPage from './pages/StatisticsPage';
@@ -51,6 +52,8 @@ function App() {
           <Route path="rule-categories/edit/:id" element={<RuleCategoryFormPage />} />
           <Route path="users" element={<Navigate to="/users/accounts" replace />} />
           <Route path="users/accounts" element={<UserAccountPage />} />
+          <Route path="users/accounts/new" element={<UserAccountFormPage />} />
+          <Route path="users/accounts/edit/:id" element={<UserAccountFormPage />} />
           <Route path="users/roles" element={<UserRolePage />} />
           <Route path="records" element={<RecordQueryPage />} />
           <Route path="statistics" element={<StatisticsPage />} />

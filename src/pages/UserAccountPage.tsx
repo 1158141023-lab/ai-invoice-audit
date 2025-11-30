@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Plus, Edit, Trash2, Lock, Unlock } from 'lucide-react'
 
 const UserAccountPage = () => {
+  const navigate = useNavigate();
   // 模拟用户账号数据
   const [users] = useState([
     { id: '1', username: 'admin', realName: '系统管理员', role: '管理员', status: 'active', email: 'admin@example.com', createdAt: '2025-01-10', lastLogin: '2025-11-30 18:30' },
@@ -32,7 +34,7 @@ const UserAccountPage = () => {
           <h1 className="text-2xl font-bold text-gray-900">用户账号管理</h1>
           <p className="text-gray-600 mt-1">管理系统用户账号和权限</p>
         </div>
-        <Button>
+        <Button onClick={() => navigate('/users/accounts/new')}>
           <Plus size={18} className="mr-2" />
           新增用户
         </Button>
@@ -112,6 +114,7 @@ const UserAccountPage = () => {
                     <Button 
                       variant="ghost" 
                       size="sm"
+                      onClick={() => navigate(`/users/accounts/edit/${user.id}`)}
                       title="编辑"
                     >
                       <Edit size={16} />
