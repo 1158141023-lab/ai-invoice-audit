@@ -205,7 +205,6 @@ const RiskEnterprisePage: React.FC = () => {
               <TableRow>
                 <TableHead>企业名称</TableHead>
                 <TableHead>名单类型</TableHead>
-                <TableHead>风险标签</TableHead>
                 <TableHead>风险等级</TableHead>
                 <TableHead>命中次数</TableHead>
                 <TableHead>添加时间</TableHead>
@@ -222,14 +221,6 @@ const RiskEnterprisePage: React.FC = () => {
                   </div>
                 </TableCell>
                 <TableCell>{getListTypeBadge(enterprise.list_type)}</TableCell>
-                <TableCell>
-                  <div className="flex flex-wrap gap-1">
-                    <Badge variant="outline">{enterprise.primary_risk_tag}</Badge>
-                    {enterprise.risk_tags.length > 1 && (
-                      <Badge variant="outline">+{enterprise.risk_tags.length - 1}</Badge>
-                    )}
-                  </div>
-                </TableCell>
                 <TableCell>{getRiskLevelBadge(enterprise.risk_level, enterprise.risk_score)}</TableCell>
                 <TableCell>
                   <div className="text-center">

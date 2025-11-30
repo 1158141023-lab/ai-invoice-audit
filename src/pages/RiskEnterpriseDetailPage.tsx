@@ -198,10 +198,7 @@ const RiskEnterpriseDetailPage: React.FC = () => {
               <div className="mt-6">
                 <div className="text-sm font-medium text-gray-700 mb-2">风险标签</div>
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="outline" className="text-blue-600 border-blue-300">
-                    {enterprise.primary_risk_tag}（主要）
-                  </Badge>
-                  {enterprise.risk_tags?.filter((tag: string) => tag !== enterprise.primary_risk_tag).map((tag: string) => (
+                  {enterprise.risk_tags?.map((tag: string) => (
                     <Badge key={tag} variant="outline">{tag}</Badge>
                   ))}
                 </div>
