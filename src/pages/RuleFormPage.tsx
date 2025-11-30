@@ -76,8 +76,8 @@ const RuleFormPage: React.FC = () => {
             category: rule.category,
             name: rule.name,
             description: rule.description,
-            ruleConditionDescription: rule.description, // 使用description作为ruleConditionDescription
-            expenseCategories: [], // 如果有存储这个字段，从 rule 中获取
+            ruleConditionDescription: rule.ruleConditionDescription || rule.description,
+            expenseCategories: rule.expenseCategories || [],
             isActive: rule.isActive,
           });
         } else {
@@ -131,21 +131,25 @@ const RuleFormPage: React.FC = () => {
       setLoading(true);
 
       // 构建提交数据
-      const submitData = {
+      const submitData: any = {
         name: formData.name,
         category: formData.category,
         description: formData.description,
-        conditions: [], // 暂时使用空数组，后续可以根据ruleConditionDescription解析
+        ruleConditionDescription: formData.ruleConditionDescription,
+        expenseCategories: formData.expenseCategories,
+        conditions: [], // 暂时使用空数组
         priority: 50, // 默认优先级
         isActive: formData.isActive,
-        createdBy: user?.id || '1',
-        createdByName: user?.username || '用户',
       };
 
       if (isEditMode && id) {
+        // 编辑模式，不更新创建人信息
         updateRule(id, submitData);
         console.log('更新规则:', submitData);
       } else {
+        // 新增模式，添加创建人信息
+        submitData.createdBy = user?.id || '1';
+        submitData.createdByName = user?.username || '用户';
         addRule(submitData);
         console.log('创建规则:', submitData);
       }
