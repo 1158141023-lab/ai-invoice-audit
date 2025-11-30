@@ -188,58 +188,165 @@ const RuleFormPage: React.FC = () => {
     }
   };
 
-  // 根据描述生成判断条件
+  // 根据描述生成判断条件（增强版，支持多条件智能解析）
   const generateConditionFromDescription = (description: string): string => {
     const desc = description.toLowerCase();
     let conditions: string[] = [];
 
-    // 解析关键词并生成条件
-    
-    // 金额相关
-    if (desc.includes('金额') || desc.includes('价格') || desc.includes('大于') || desc.includes('超过')) {
-      const amountMatch = desc.match(/(\d+)/);
-      const amount = amountMatch ? amountMatch[1] : '10000';
-      conditions.push(`发票金额 > ${amount}元`);
+    // 1. 金额相关条件（支持多个金额阈值）
+    const amountPatterns = [
+      { regex: /金额.*?大于.*?(\d+)/g, template: (n: string) => `发票金额 > ${n}元` },
+      { regex: /金额.*?超过.*?(\d+)/g, template: (n: string) => `发票金额 > ${n}元` },
+      { regex: /金额.*?小于.*?(\d+)/g, template: (n: string) => `发票金额 < ${n}元` },
+      { regex: /金额.*?不超过.*?(\d+)/g, template: (n: string) => `发票金额 ≤ ${n}元` },
+      { regex: /金额.*?介于.*?(\d+).*?(\d+)/g, template: (n1: string, n2: string) => `发票金额介于 ${n1}元 ~ ${n2}元之间` },
+      { regex: /单次.*?(\d+)/g, template: (n: string) => `单次金额 > ${n}元` },
+    ];
+
+    amountPatterns.forEach(pattern => {
+      const matches = [...desc.matchAll(pattern.regex)];
+      matches.forEach(match => {
+        if (match[2]) {
+          conditions.push(pattern.template(match[1], match[2]));
+        } else if (match[1]) {
+          conditions.push(pattern.template(match[1]));
+        }
+      });
+    });
+
+    // 如果没有匹配到具体金额，但提到了金额相关词汇
+    if (conditions.length === 0 && (desc.includes('金额') || desc.includes('价格'))) {
+      const generalAmount = desc.match(/(\d+)/);
+      if (generalAmount) {
+        conditions.push(`发票金额 > ${generalAmount[1]}元`);
+      }
     }
 
-    // 风险企业相关
+    // 2. 费用类型/发票类别
+    const categoryMap: { [key: string]: string } = {
+      '办公用品': '办公用品',
+      '差旅': '差旅费',
+      '交通': '交通费',
+      '招待': '业务招待费',
+      '业务招待': '业务招待费',
+      '通讯': '通讯费',
+      '电话': '通讯费',
+      '网络': '通讯费',
+      '租赁': '租赁费',
+      '水电': '水电费',
+      '物业': '物业费',
+      '咨询': '咨询服务费',
+      '培训': '培训费',
+      '广告': '广告宣传费',
+      '宣传': '广告宣传费',
+      '维修': '维修费',
+    };
+
+    Object.entries(categoryMap).forEach(([keyword, category]) => {
+      if (desc.includes(keyword)) {
+        conditions.push(`费用类型 = ${category}`);
+      }
+    });
+
+    // 3. 发票类型
+    const invoiceTypes = [
+      { keywords: ['增值税专用发票', '专用发票'], type: '增值税专用发票' },
+      { keywords: ['增值税普通发票', '普通发票'], type: '增值税普通发票' },
+      { keywords: ['电子发票'], type: '电子发票' },
+      { keywords: ['纸质发票'], type: '纸质发票' },
+    ];
+
+    invoiceTypes.forEach(({ keywords, type }) => {
+      if (keywords.some(kw => desc.includes(kw))) {
+        conditions.push(`发票类型 = ${type}`);
+      }
+    });
+
+    // 4. 风险检测
     if (desc.includes('风险') || desc.includes('黑名单') || desc.includes('灰名单')) {
       conditions.push('销售方在风险企业名单中');
     }
-
-    // 发票类型相关
-    if (desc.includes('增值税专用发票')) {
-      conditions.push('发票类型 = 增值税专用发票');
-    } else if (desc.includes('电子发票')) {
-      conditions.push('发票类型 = 电子发票');
+    if (desc.includes('白名单')) {
+      conditions.push('销售方在白名单中');
+    }
+    if (desc.includes('观察名单')) {
+      conditions.push('销售方在观察名单中');
     }
 
-    // 税额相关
-    if (desc.includes('税额')) {
-      conditions.push('税额符合规定比例');
+    // 5. 税额相关
+    if (desc.includes('税额') || desc.includes('税率')) {
+      if (desc.includes('符合') || desc.includes('正常') || desc.includes('比例')) {
+        conditions.push('税额符合规定比例');
+      } else {
+        conditions.push('检查税额是否异常');
+      }
     }
 
-    // 审批相关
-    if (desc.includes('审批') || desc.includes('复核')) {
-      conditions.push('需要人工审批');
+    // 6. 审批流程
+    const approvalKeywords = ['审批', '复核', '审核', '主管', '经理', '总监', '财务'];
+    if (approvalKeywords.some(kw => desc.includes(kw))) {
+      if (desc.includes('主管')) conditions.push('需要主管审批');
+      else if (desc.includes('经理')) conditions.push('需要部门经理审批');
+      else if (desc.includes('总监') || desc.includes('财务总监')) conditions.push('需要财务总监审批');
+      else if (desc.includes('人工')) conditions.push('需要人工审批');
+      else conditions.push('需要审批流程');
     }
 
-    // 差旅费相关
-    if (desc.includes('差旅')) {
-      conditions.push('费用类型 = 差旅费');
-    }
-
-    // 招待费相关
-    if (desc.includes('招待') || desc.includes('业务招待')) {
-      conditions.push('费用类型 = 业务招待费');
-    }
-
-    // 限额相关
-    if (desc.includes('限额')) {
+    // 7. 预算和限额
+    if (desc.includes('预算') || desc.includes('限额')) {
       conditions.push('检查是否超过预算限额');
     }
+    if (desc.includes('月度限额')) {
+      conditions.push('检查是否超过月度限额');
+    }
+    if (desc.includes('年度限额')) {
+      conditions.push('检查是否超过年度限额');
+    }
 
-    // 如果没有解析出条件，生成通用模板
+    // 8. 时间相关
+    if (desc.includes('过期') || desc.includes('开票日期')) {
+      conditions.push('检查发票开票日期是否在有效期内');
+    }
+    if (desc.includes('当月') || desc.includes('本月')) {
+      conditions.push('发票必须为本月开具');
+    }
+
+    // 9. 发票要素完整性
+    if (desc.includes('抬头') || desc.includes('购买方')) {
+      conditions.push('发票抬头必须与企业名称一致');
+    }
+    if (desc.includes('税号')) {
+      conditions.push('纳税人识别号格式正确');
+    }
+    if (desc.includes('印章') || desc.includes('盖章')) {
+      conditions.push('发票需加盖财务专用章');
+    }
+
+    // 10. 重复性检查
+    if (desc.includes('重复') || desc.includes('已报销')) {
+      conditions.push('检查发票是否重复报销');
+    }
+
+    // 11. 供应商相关
+    if (desc.includes('供应商') || desc.includes('销售方')) {
+      conditions.push('验证供应商资质');
+    }
+    if (desc.includes('合同')) {
+      conditions.push('检查是否有对应合同');
+    }
+
+    // 12. 特殊场景
+    if (desc.includes('连号') || desc.includes('连续')) {
+      conditions.push('检查发票号码是否连号');
+    }
+    if (desc.includes('异地') || desc.includes('跨省')) {
+      conditions.push('异地发票需特别审核');
+    }
+
+    // 去重
+    conditions = Array.from(new Set(conditions));
+
+    // 如果没有解析出任何条件，生成通用模板
     if (conditions.length === 0) {
       conditions = [
         '根据规则描述设置具体判断条件',
