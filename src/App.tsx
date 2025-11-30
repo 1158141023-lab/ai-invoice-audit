@@ -10,6 +10,8 @@ import ExceptionPage from '@/pages/ExceptionPage'
 import RuleConfigPage from '@/pages/RuleConfigPage'
 import RuleCategoryPage from '@/pages/RuleCategoryPage'
 import UserManagePage from '@/pages/UserManagePage'
+import UserAccountPage from '@/pages/UserAccountPage'
+import UserRolePage from '@/pages/UserRolePage'
 import RecordQueryPage from './pages/RecordQueryPage';
 import StatisticsPage from './pages/StatisticsPage';
 import RiskEnterprisePage from './pages/RiskEnterprisePage';
@@ -47,7 +49,9 @@ function App() {
           <Route path="rule-categories" element={<RuleCategoryPage />} />
           <Route path="rule-categories/new" element={<RuleCategoryFormPage />} />
           <Route path="rule-categories/edit/:id" element={<RuleCategoryFormPage />} />
-          <Route path="users" element={<UserManagePage />} />
+          <Route path="users" element={<Navigate to="/users/accounts" replace />} />
+          <Route path="users/accounts" element={<UserAccountPage />} />
+          <Route path="users/roles" element={<UserRolePage />} />
           <Route path="records" element={<RecordQueryPage />} />
           <Route path="statistics" element={<StatisticsPage />} />
           <Route path="risk-enterprises" element={<RiskEnterprisePage />} />

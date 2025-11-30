@@ -3,7 +3,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom'
 import { 
   LayoutDashboard, Upload, FileText, AlertCircle, Settings, Users, 
   History, BarChart3, Menu, X, Search, Bell, User, LogOut,
-  Folder, Shield
+  Folder, Shield, UserCog, UserCheck
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/lib/utils'
@@ -35,7 +35,14 @@ const DashboardLayout = () => {
       ],
     },
     { path: '/statistics', icon: BarChart3, label: '统计分析' },
-    { path: '/users', icon: Users, label: '用户权限管理' },
+    {
+      label: '用户权限管理',
+      icon: Users,
+      children: [
+        { path: '/users/accounts', icon: UserCog, label: '用户账号管理' },
+        { path: '/users/roles', icon: UserCheck, label: '用户角色管理' },
+      ],
+    },
   ]
 
   const isActive = (path: string, exact?: boolean) => {
