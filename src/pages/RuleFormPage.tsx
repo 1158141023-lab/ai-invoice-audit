@@ -6,11 +6,16 @@ import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { mockRuleCategories } from '../data/mockData';
+import { useRuleStore } from '../store/ruleStore';
+import { useAuthStore } from '../store/authStore';
 
 const RuleFormPage: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = !!id;
+  
+  const { addRule, updateRule, getRuleById } = useRuleStore();
+  const { user } = useAuthStore();
 
   // 表单数据
   const [formData, setFormData] = useState({
@@ -62,12 +67,23 @@ const RuleFormPage: React.FC = () => {
   };
 
   const loadRuleData = async () => {
-    if (!id) return;
     try {
       setLoading(true);
-      // TODO: 从API加载规则数据
-      // const data = await api.rules.getById(id);
-      // setFormData(data);
+      if (id) {
+        const rule = getRuleById(id);
+        if (rule) {
+          setFormData({
+            category: rule.category,
+            name: rule.name,
+            description: rule.description,
+            ruleConditionDescription: rule.description, // 使用description作为ruleConditionDescription
+            expenseCategories: [], // 如果有存储这个字段，从 rule 中获取
+            isActive: rule.isActive,
+          });
+        } else {
+          setError('规则不存在');
+        }
+      }
     } catch (error) {
       console.error('加载规则失败:', error);
       setError('加载规则数据失败');
@@ -116,17 +132,21 @@ const RuleFormPage: React.FC = () => {
 
       // 构建提交数据
       const submitData = {
-        ...formData,
-        conditions: JSON.stringify(formData.conditions),
+        name: formData.name,
+        category: formData.category,
+        description: formData.description,
+        conditions: [], // 暂时使用空数组，后续可以根据ruleConditionDescription解析
+        priority: 50, // 默认优先级
+        isActive: formData.isActive,
+        createdBy: user?.id || '1',
+        createdByName: user?.username || '用户',
       };
 
       if (isEditMode && id) {
-        // TODO: 更新规则 API
-        // await api.rules.update(id, submitData);
+        updateRule(id, submitData);
         console.log('更新规则:', submitData);
       } else {
-        // TODO: 创建规则 API
-        // await api.rules.create(submitData);
+        addRule(submitData);
         console.log('创建规则:', submitData);
       }
 

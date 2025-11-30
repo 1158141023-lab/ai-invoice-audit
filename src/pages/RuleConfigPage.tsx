@@ -1,20 +1,33 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Plus, Edit, Copy, Trash2 } from 'lucide-react'
-import { mockRules } from '@/data/mockData'
+import { useRuleStore } from '@/store/ruleStore'
 
 const RuleConfigPage = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 10
   
+  const { rules, initRules, deleteRule } = useRuleStore();
+
+  // 初始化规则数据
+  useEffect(() => {
+    initRules();
+  }, [initRules]);
+  
   // 按优先级排序（数字小的优先级高，排在前面）
-  const sortedRules = [...mockRules].sort((a, b) => a.priority - b.priority)
+  const sortedRules = [...rules].sort((a, b) => a.priority - b.priority)
   const totalCount = sortedRules.length
   const paginatedRules = sortedRules.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+
+  const handleDelete = (id: string) => {
+    if (window.confirm('确定要删除该规则吗？')) {
+      deleteRule(id);
+    }
+  };
   
   return (
     <div className="p-6 space-y-6">
@@ -77,7 +90,9 @@ const RuleConfigPage = () => {
                     <Button 
                       variant="ghost" 
                       size="sm"
+                      onClick={() => handleDelete(rule.id)}
                       title="删除"
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
                     >
                       <Trash2 size={16} />
                     </Button>
