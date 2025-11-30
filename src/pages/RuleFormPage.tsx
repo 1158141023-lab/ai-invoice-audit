@@ -20,20 +20,11 @@ const RuleFormPage: React.FC = () => {
     ruleConditionDescription: '',
     priority: 50,
     isActive: true,
-    action: 'flag' as 'flag' | 'reject' | 'approve' | 'review',
   });
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
-
-  // 触发动作选项
-  const actions = [
-    { value: 'flag', label: '标记提醒', color: 'bg-blue-100 text-blue-800', desc: '标记但不影响审核' },
-    { value: 'review', label: '人工复核', color: 'bg-orange-100 text-orange-800', desc: '转入人工审核队列' },
-    { value: 'reject', label: '自动拒绝', color: 'bg-red-100 text-red-800', desc: '直接拒绝发票' },
-    { value: 'approve', label: '自动通过', color: 'bg-green-100 text-green-800', desc: '直接通过发票' },
-  ];
 
   // 加载规则分类
   useEffect(() => {
@@ -231,35 +222,6 @@ const RuleFormPage: React.FC = () => {
             <p className="text-xs text-gray-500 mt-2">
               💡 提示：请详细描述规则的判断逻辑，包括字段、条件和阈值等信息
             </p>
-          </Card>
-
-          {/* 触发动作 */}
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold mb-4">触发动作</h2>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                当规则条件满足时执行的动作 <span className="text-red-500">*</span>
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                {actions.map(action => (
-                  <button
-                    key={action.value}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, action: action.value as any })}
-                    className={`
-                      p-4 rounded-lg border-2 transition-all text-left
-                      ${formData.action === action.value
-                        ? `${action.color} border-current font-medium`
-                        : 'bg-white border-gray-200 hover:border-gray-300'
-                      }
-                    `}
-                  >
-                    <div className="font-medium text-base mb-1">{action.label}</div>
-                    <div className="text-sm opacity-75">{action.desc}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
           </Card>
 
           {/* 优先级和状态 */}
