@@ -3,7 +3,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom'
 import { 
   LayoutDashboard, Upload, FileText, AlertCircle, Settings, Users, 
   History, BarChart3, Menu, X, Search, Bell, User, LogOut,
-  Folder, Shield, UserCog, UserCheck
+  Folder, Shield, UserCog, UserCheck, Tag
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/lib/utils'
@@ -31,6 +31,7 @@ const DashboardLayout = () => {
         { path: '/rules', icon: Settings, label: '审核规则配置' },
         { path: '/rule-categories', icon: Folder, label: '规则分类配置' },
         { path: '/risk-enterprises', icon: Shield, label: '风险企业管理' },
+        { path: '/expense-categories', icon: Tag, label: '费用分类' },
       ],
     },
     {

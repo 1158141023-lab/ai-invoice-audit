@@ -21,6 +21,8 @@ import RiskEnterpriseFormPage from './pages/RiskEnterpriseFormPage';
 import RiskEnterpriseDetailPage from './pages/RiskEnterpriseDetailPage';
 import RuleFormPage from './pages/RuleFormPage';
 import RuleCategoryFormPage from './pages/RuleCategoryFormPage';
+import ExpenseCategoryPage from './pages/ExpenseCategoryPage';
+import ExpenseCategoryFormPage from './pages/ExpenseCategoryFormPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -51,6 +53,9 @@ function App() {
           <Route path="rule-categories" element={<RuleCategoryPage />} />
           <Route path="rule-categories/new" element={<RuleCategoryFormPage />} />
           <Route path="rule-categories/edit/:id" element={<RuleCategoryFormPage />} />
+          <Route path="expense-categories" element={<ExpenseCategoryPage />} />
+          <Route path="expense-categories/new" element={<ExpenseCategoryFormPage />} />
+          <Route path="expense-categories/edit/:id" element={<ExpenseCategoryFormPage />} />
           <Route path="users" element={<Navigate to="/users/accounts" replace />} />
           <Route path="users/accounts" element={<UserAccountPage />} />
           <Route path="users/accounts/new" element={<UserAccountFormPage />} />
