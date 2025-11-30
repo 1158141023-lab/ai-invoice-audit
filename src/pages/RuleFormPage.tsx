@@ -18,12 +18,30 @@ const RuleFormPage: React.FC = () => {
     name: '',
     description: '',
     ruleConditionDescription: '',
+    expenseCategories: [] as string[],
     isActive: true,
   });
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
+
+  // 费用分类选项
+  const expenseCategoryOptions = [
+    '办公用品',
+    '差旅费',
+    '业务招待费',
+    '通讯费',
+    '交通费',
+    '租赁费',
+    '水电费',
+    '物业费',
+    '咨询服务费',
+    '培训费',
+    '广告宣传费',
+    '维修费',
+    '其他',
+  ];
 
   // 加载规则分类
   useEffect(() => {
@@ -202,6 +220,59 @@ const RuleFormPage: React.FC = () => {
                   placeholder="详细描述规则的目的和应用场景..."
                   required
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  适用的费用分类
+                  <span className="text-gray-500 text-xs ml-2">(可多选，不选则适用于所有分类)</span>
+                </label>
+                <div className="border border-gray-300 rounded-lg p-3 max-h-48 overflow-y-auto">
+                  <div className="grid grid-cols-3 gap-2">
+                    {expenseCategoryOptions.map(option => (
+                      <label key={option} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
+                        <input
+                          type="checkbox"
+                          checked={formData.expenseCategories.includes(option)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setFormData({
+                                ...formData,
+                                expenseCategories: [...formData.expenseCategories, option]
+                              });
+                            } else {
+                              setFormData({
+                                ...formData,
+                                expenseCategories: formData.expenseCategories.filter(c => c !== option)
+                              });
+                            }
+                          }}
+                          className="w-4 h-4 text-blue-600"
+                        />
+                        <span className="text-sm text-gray-700">{option}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                {formData.expenseCategories.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {formData.expenseCategories.map(cat => (
+                      <Badge key={cat} variant="default" className="text-xs">
+                        {cat}
+                        <button
+                          type="button"
+                          onClick={() => setFormData({
+                            ...formData,
+                            expenseCategories: formData.expenseCategories.filter(c => c !== cat)
+                          })}
+                          className="ml-1 hover:text-red-600"
+                        >
+                          ×
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </Card>
