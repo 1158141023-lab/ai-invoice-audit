@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, Plus, Download, Filter, AlertTriangle, Shield, Eye, FileWarning } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -8,6 +9,7 @@ import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '.
 import { api } from '../lib/api';
 
 const RiskEnterprisePage: React.FC = () => {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [listTypeFilter, setListTypeFilter] = useState('all');
   const [riskLevelFilter, setRiskLevelFilter] = useState('all');
@@ -81,7 +83,7 @@ const RiskEnterprisePage: React.FC = () => {
             <Download className="h-4 w-4 mr-2" />
             导出列表
           </Button>
-          <Button>
+          <Button onClick={() => navigate('/risk-enterprises/new')}>
             <Plus className="h-4 w-4 mr-2" />
             新增企业
           </Button>
@@ -240,9 +242,27 @@ const RiskEnterprisePage: React.FC = () => {
                 </TableCell>
                 <TableCell>
                   <div className="flex gap-2">
-                    <Button variant="ghost" size="sm">详情</Button>
-                    <Button variant="ghost" size="sm">编辑</Button>
-                    <Button variant="ghost" size="sm">日志</Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => navigate(`/risk-enterprises/detail/${enterprise.enterprise_id}`)}
+                    >
+                      详情
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => navigate(`/risk-enterprises/edit/${enterprise.enterprise_id}`)}
+                    >
+                      编辑
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => navigate(`/risk-enterprises/logs/${enterprise.enterprise_id}`)}
+                    >
+                      日志
+                    </Button>
                   </div>
                 </TableCell>
               </TableRow>

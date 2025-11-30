@@ -13,6 +13,8 @@ import UserManagePage from '@/pages/UserManagePage'
 import RecordQueryPage from './pages/RecordQueryPage';
 import StatisticsPage from './pages/StatisticsPage';
 import RiskEnterprisePage from './pages/RiskEnterprisePage';
+import RiskEnterpriseFormPage from './pages/RiskEnterpriseFormPage';
+import RiskEnterpriseDetailPage from './pages/RiskEnterpriseDetailPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -43,6 +45,9 @@ function App() {
           <Route path="records" element={<RecordQueryPage />} />
           <Route path="statistics" element={<StatisticsPage />} />
           <Route path="risk-enterprises" element={<RiskEnterprisePage />} />
+          <Route path="risk-enterprises/new" element={<RiskEnterpriseFormPage />} />
+          <Route path="risk-enterprises/edit/:id" element={<RiskEnterpriseFormPage />} />
+          <Route path="risk-enterprises/detail/:id" element={<RiskEnterpriseDetailPage />} />
         </Route>
       </Routes>
     </Router>
