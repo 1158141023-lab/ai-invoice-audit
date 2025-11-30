@@ -27,11 +27,8 @@ const ExpenseCategoryPage = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 10
   
-  // 按排序字段排序
-  const allCategories = [...mockExpenseCategories].sort((a, b) => a.sortOrder - b.sortOrder)
-  
-  const totalCount = allCategories.length
-  const categories = allCategories.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const totalCount = mockExpenseCategories.length
+  const categories = mockExpenseCategories.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   const handleDelete = (id: string) => {
     if (window.confirm('确定要删除该费用分类吗？')) {
@@ -57,7 +54,6 @@ const ExpenseCategoryPage = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-12">排序</TableHead>
               <TableHead>分类名称</TableHead>
               <TableHead>分类编码</TableHead>
               <TableHead>描述</TableHead>
@@ -71,11 +67,6 @@ const ExpenseCategoryPage = () => {
           <TableBody>
             {categories.map((category) => (
               <TableRow key={category.id}>
-                <TableCell>
-                  <div className="flex items-center gap-1">
-                    <span className="text-sm font-medium text-gray-600">{category.sortOrder}</span>
-                  </div>
-                </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <Tag size={16} className="text-blue-600" />

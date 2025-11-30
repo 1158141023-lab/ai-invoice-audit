@@ -16,7 +16,6 @@ const ExpenseCategoryFormPage: React.FC = () => {
     name: '',
     code: '',
     description: '',
-    sortOrder: 100,
     isActive: true,
   });
 
@@ -42,7 +41,6 @@ const ExpenseCategoryFormPage: React.FC = () => {
         name: '办公用品',
         code: 'OFFICE',
         description: '办公日常用品采购',
-        sortOrder: 10,
         isActive: true,
       };
       setFormData(mockData);
@@ -70,10 +68,6 @@ const ExpenseCategoryFormPage: React.FC = () => {
     }
     if (!formData.description.trim()) {
       setError('请输入分类描述');
-      return false;
-    }
-    if (formData.sortOrder < 0 || formData.sortOrder > 999) {
-      setError('排序值必须在0-999之间');
       return false;
     }
     return true;
@@ -192,31 +186,6 @@ const ExpenseCategoryFormPage: React.FC = () => {
                   placeholder="详细描述该分类的用途和适用范围..."
                   required
                 />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  排序值
-                  <span className="text-gray-500 text-xs ml-2">(0-999，数值越小排序越靠前)</span>
-                </label>
-                <Input
-                  type="number"
-                  min="0"
-                  max="999"
-                  value={formData.sortOrder}
-                  onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })}
-                />
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1 bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-blue-600 h-2 rounded-full transition-all"
-                      style={{ width: `${(formData.sortOrder / 999) * 100}%` }}
-                    />
-                  </div>
-                  <span className="text-sm font-medium text-gray-700 w-12 text-right">
-                    {formData.sortOrder}
-                  </span>
-                </div>
               </div>
             </div>
           </Card>
