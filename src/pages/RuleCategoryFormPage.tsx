@@ -17,6 +17,8 @@ const RuleCategoryFormPage: React.FC = () => {
     description: '',
     sortOrder: 0,
     isActive: true,
+    createdBy: '',
+    createdAt: '',
   });
 
   const [error, setError] = useState('');
@@ -48,6 +50,8 @@ const RuleCategoryFormPage: React.FC = () => {
           description: '用于验证发票金额相关的规则分类',
           sortOrder: 10,
           isActive: true,
+          createdBy: '张三',
+          createdAt: '2025-01-15 10:30:00',
         });
         setLoading(false);
       }, 500);
@@ -183,6 +187,24 @@ const RuleCategoryFormPage: React.FC = () => {
           <Card className="p-6">
             <h2 className="text-lg font-semibold mb-4">基本信息</h2>
             <div className="space-y-4">
+              {/* 创建人信息（仅编辑模式） */}
+              {isEditMode && formData.createdBy && (
+                <div className="bg-gray-50 px-4 py-3 rounded-lg border border-gray-200">
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-4">
+                      <div>
+                        <span className="text-gray-500">创建人：</span>
+                        <span className="font-medium text-gray-900">{formData.createdBy}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">创建时间：</span>
+                        <span className="text-gray-700">{formData.createdAt}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   分类名称 <span className="text-red-500">*</span>
