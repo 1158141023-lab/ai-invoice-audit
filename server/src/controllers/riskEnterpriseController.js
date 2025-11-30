@@ -242,8 +242,8 @@ export const createRiskEnterprise = async (req, res, next) => {
         JSON.stringify(enterpriseData.riskPoints || []),
         JSON.stringify(enterpriseData.riskEvidence || []),
         enterpriseData.impactScope,
-        req.user.username,
-        req.user.role,
+        req.user?.username || 'system',
+        req.user?.role || 'admin',
         'active',
         enterpriseData.effectiveDate || new Date(),
         enterpriseData.expireDate || null,
@@ -267,10 +267,10 @@ export const createRiskEnterprise = async (req, res, next) => {
         JSON.stringify({
           action: 'create',
           listType: enterpriseData.listType,
-          riskTags: enterpriseData.riskTags
+          riskTags: enterpriseData.riskTags || []
         }),
-        req.user.username,
-        req.user.role,
+        req.user?.username || 'system',
+        req.user?.role || 'admin',
         enterpriseData.operationReason || '新增风险企业'
       ]
     );
@@ -354,7 +354,7 @@ export const updateRiskEnterprise = async (req, res, next) => {
     }
 
     updateFields.push('updated_by = ?', 'updated_at = NOW()');
-    params.push(req.user.username);
+    params.push(req.user?.username || 'system');
     params.push(id);
 
     if (updateFields.length > 2) {
@@ -378,8 +378,8 @@ export const updateRiskEnterprise = async (req, res, next) => {
         '修改',
         JSON.stringify({ updates: Object.keys(updates) }),
         JSON.stringify(beforeData[0]),
-        req.user.username,
-        req.user.role,
+        req.user?.username || 'system',
+        req.user?.role || 'admin',
         updates.operationReason || '更新风险企业信息'
       ]
     );
