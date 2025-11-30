@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Plus, Download, Filter, AlertTriangle, Shield, Eye, FileWarning } from 'lucide-react';
+import { Search, Plus, Download, Filter, AlertTriangle, Eye, FileWarning } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
@@ -70,7 +70,6 @@ const RiskEnterprisePage: React.FC = () => {
     const config: Record<string, { variant: any; icon: any }> = {
       '黑名单': { variant: 'destructive', icon: AlertTriangle },
       '灰名单': { variant: 'warning', icon: FileWarning },
-      '白名单': { variant: 'success', icon: Shield },
       '观察名单': { variant: 'info', icon: Eye },
     };
     const { variant, icon: Icon } = config[listType] || { variant: 'default', icon: AlertTriangle };
@@ -113,7 +112,7 @@ const RiskEnterprisePage: React.FC = () => {
       </div>
 
       {/* 统计卡片 */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-3 gap-4">
         <Card className="p-4">
           <div className="flex items-center justify-between">
             <div>
@@ -138,20 +137,6 @@ const RiskEnterprisePage: React.FC = () => {
             </div>
             <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
               <FileWarning className="h-6 w-6 text-orange-600" />
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">白名单企业</p>
-              <p className="text-2xl font-bold text-green-600 mt-1">
-                {statistics?.listTypeCounts?.['白名单'] || 0}
-              </p>
-            </div>
-            <div className="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <Shield className="h-6 w-6 text-green-600" />
             </div>
           </div>
         </Card>
@@ -191,7 +176,6 @@ const RiskEnterprisePage: React.FC = () => {
             <option value="all">所有名单类型</option>
             <option value="黑名单">黑名单</option>
             <option value="灰名单">灰名单</option>
-            <option value="白名单">白名单</option>
             <option value="观察名单">观察名单</option>
           </select>
           <select

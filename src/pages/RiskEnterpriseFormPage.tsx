@@ -48,7 +48,6 @@ const RiskEnterpriseFormPage: React.FC = () => {
   const listTypes = [
     { label: '黑名单', value: '黑名单', code: 'BLACKLIST', level: '高风险', color: 'bg-red-100 text-red-800' },
     { label: '灰名单', value: '灰名单', code: 'GREYLIST', level: '中风险', color: 'bg-orange-100 text-orange-800' },
-    { label: '白名单', value: '白名单', code: 'WHITELIST', level: '低风险', color: 'bg-green-100 text-green-800' },
     { label: '观察名单', value: '观察名单', code: 'WATCHLIST', level: '中风险', color: 'bg-blue-100 text-blue-800' },
   ];
 
@@ -354,7 +353,7 @@ const RiskEnterpriseFormPage: React.FC = () => {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 名单类型 <span className="text-red-500">*</span>
               </label>
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 {listTypes.map(type => (
                   <button
                     key={type.value}
