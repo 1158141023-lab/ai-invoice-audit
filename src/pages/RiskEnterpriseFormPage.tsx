@@ -7,17 +7,6 @@ import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { api } from '../lib/api';
 
-interface RiskTag {
-  tag_id: string;
-  tag_code: string;
-  tag_name: string;
-  tag_category: string;
-  risk_level: string;
-  risk_score: number;
-  tag_color: string;
-  auto_action: string;
-}
-
 const RiskEnterpriseFormPage: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -30,7 +19,6 @@ const RiskEnterpriseFormPage: React.FC = () => {
     taxpayerId: '',
     listType: '黑名单',
     listTypeCode: 'BLACKLIST',
-    riskTags: [] as string[],
     riskLevel: '高风险',
     legalRepresentative: '',
     registeredCapital: '',
@@ -51,9 +39,6 @@ const RiskEnterpriseFormPage: React.FC = () => {
   // 风险点输入
   const [riskPointInput, setRiskPointInput] = useState('');
   
-  // 可用标签列表
-  const [availableTags, setAvailableTags] = useState<RiskTag[]>([]);
-  
   // 加载状态
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -73,22 +58,12 @@ const RiskEnterpriseFormPage: React.FC = () => {
   // 影响范围选项
   const impactScopes = ['全国', '北京市', '上海市', '广东省', '特定工作室'];
 
-  // 加载风险标签
+  // 加载数据
   useEffect(() => {
-    loadTags();
     if (isEditMode) {
       loadEnterpriseData();
     }
   }, [id]);
-
-  const loadTags = async () => {
-    try {
-      const tags = await api.riskEnterprises.getTags();
-      setAvailableTags(tags);
-    } catch (error) {
-      console.error('加载标签失败:', error);
-    }
-  };
 
   const loadEnterpriseData = async () => {
     if (!id) return;
@@ -103,8 +78,6 @@ const RiskEnterpriseFormPage: React.FC = () => {
         taxpayerId: data.enterprise.taxpayer_id,
         listType: data.enterprise.list_type,
         listTypeCode: data.enterprise.list_type_code,
-        riskTags: data.enterprise.risk_tags || [],
-        primaryRiskTag: data.enterprise.primary_risk_tag,
         riskLevel: data.enterprise.risk_level,
         legalRepresentative: data.enterprise.legal_representative || '',
         registeredCapital: data.enterprise.registered_capital || '',
@@ -142,18 +115,6 @@ const RiskEnterpriseFormPage: React.FC = () => {
     }
   };
 
-  // 切换风险标签
-  const toggleRiskTag = (tagCode: string) => {
-    const newTags = formData.riskTags.includes(tagCode)
-      ? formData.riskTags.filter(t => t !== tagCode)
-      : [...formData.riskTags, tagCode];
-    
-    setFormData({
-      ...formData,
-      riskTags: newTags,
-    });
-  };
-
   // 添加风险点
   const addRiskPoint = () => {
     if (riskPointInput.trim()) {
@@ -181,10 +142,6 @@ const RiskEnterpriseFormPage: React.FC = () => {
     }
     if (!formData.unifiedCreditCode.trim()) {
       setError('请输入统一社会信用代码');
-      return false;
-    }
-    if (formData.riskTags.length === 0) {
-      setError('请至少选择一个风险标签');
       return false;
     }
     if (!formData.riskDescription.trim()) {
@@ -223,11 +180,6 @@ const RiskEnterpriseFormPage: React.FC = () => {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  // 按分类筛选标签
-  const getTagsByCategory = (category: string) => {
-    return availableTags.filter(tag => tag.tag_category === category);
   };
 
   if (loading) {
@@ -420,42 +372,6 @@ const RiskEnterpriseFormPage: React.FC = () => {
                   </button>
                 ))}
               </div>
-            </div>
-
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                风险标签 <span className="text-red-500">*</span>
-                <span className="text-gray-500 text-xs ml-2">（可多选）</span>
-              </label>
-              
-              {['名单类型', '业务风险', '合规风险', '行业特征', '频次异常', '信用评级'].map(category => {
-                const tags = getTagsByCategory(category);
-                if (tags.length === 0) return null;
-                
-                return (
-                  <div key={category} className="mb-4">
-                    <div className="text-sm text-gray-600 mb-2">{category}</div>
-                    <div className="flex flex-wrap gap-2">
-                      {tags.map(tag => (
-                        <button
-                          key={tag.tag_code}
-                          type="button"
-                          onClick={() => toggleRiskTag(tag.tag_code)}
-                          className={`
-                            px-3 py-1.5 rounded-md text-sm transition-all
-                            ${formData.riskTags.includes(tag.tag_code)
-                              ? 'bg-blue-600 text-white'
-                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }
-                          `}
-                        >
-                          {tag.tag_name} ({tag.risk_score}分)
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </Card>
 
