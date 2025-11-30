@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -6,9 +7,11 @@ import { Plus, Edit, Trash2, MoveUp, MoveDown } from 'lucide-react'
 
 const RuleCategoryPage = () => {
   const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1)
+  const pageSize = 10
   
   // 模拟分类数据，包含更多信息
-  const categories = [
+  const allCategories = [
     { id: '1', name: '基础验证类', description: '基本的发票信息验证规则', sortOrder: 10, ruleCount: 5, isActive: true, createdBy: '张三', createdAt: '2025-01-15' },
     { id: '2', name: '金额合规类', description: '金额相关的审核规则', sortOrder: 20, ruleCount: 8, isActive: true, createdBy: '张三', createdAt: '2025-01-15' },
     { id: '3', name: '发票信息类', description: '发票信息完整性检查', sortOrder: 30, ruleCount: 6, isActive: true, createdBy: '李四', createdAt: '2025-01-16' },
@@ -19,6 +22,9 @@ const RuleCategoryPage = () => {
     { id: '8', name: '补充材料类', description: '补充材料相关规则', sortOrder: 70, ruleCount: 2, isActive: true, createdBy: '赵六', createdAt: '2025-01-19' },
     { id: '9', name: '审批合同类', description: '审批和合同相关规则', sortOrder: 80, ruleCount: 5, isActive: true, createdBy: '赵六', createdAt: '2025-01-20' },
   ].sort((a, b) => a.sortOrder - b.sortOrder)
+  
+  const totalCount = allCategories.length
+  const categories = allCategories.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   return (
     <div className="p-6 space-y-6">
@@ -105,6 +111,41 @@ const RuleCategoryPage = () => {
             ))}
           </TableBody>
         </Table>
+      </div>
+
+      {/* 分页 */}
+      <div className="flex justify-between items-center">
+        <p className="text-sm text-gray-600">
+          共 {totalCount} 条记录，每页 {pageSize} 条，当前第 {currentPage}/{Math.ceil(totalCount / pageSize) || 1} 页
+        </p>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+          >
+            上一页
+          </Button>
+          {Array.from({ length: Math.ceil(totalCount / pageSize) || 1 }, (_, i) => i + 1).map(page => (
+            <Button
+              key={page}
+              variant={currentPage === page ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setCurrentPage(page)}
+            >
+              {page}
+            </Button>
+          ))}
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.min(Math.ceil(totalCount / pageSize), p + 1))}
+            disabled={currentPage >= Math.ceil(totalCount / pageSize)}
+          >
+            下一页
+          </Button>
+        </div>
       </div>
     </div>
   )

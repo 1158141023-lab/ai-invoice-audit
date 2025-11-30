@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Button } from '@/components/ui/Button'
@@ -7,6 +8,12 @@ import { mockRules } from '@/data/mockData'
 
 const RuleConfigPage = () => {
   const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1)
+  const pageSize = 10
+  
+  const totalCount = mockRules.length
+  const paginatedRules = mockRules.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -34,7 +41,7 @@ const RuleConfigPage = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockRules.map((rule) => (
+            {paginatedRules.map((rule) => (
               <TableRow key={rule.id}>
                 <TableCell>
                   <Badge variant="outline">{rule.category}</Badge>
@@ -78,6 +85,41 @@ const RuleConfigPage = () => {
             ))}
           </TableBody>
         </Table>
+      </div>
+
+      {/* 分页 */}
+      <div className="flex justify-between items-center">
+        <p className="text-sm text-gray-600">
+          共 {totalCount} 条记录，每页 {pageSize} 条，当前第 {currentPage}/{Math.ceil(totalCount / pageSize) || 1} 页
+        </p>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+          >
+            上一页
+          </Button>
+          {Array.from({ length: Math.ceil(totalCount / pageSize) || 1 }, (_, i) => i + 1).map(page => (
+            <Button
+              key={page}
+              variant={currentPage === page ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setCurrentPage(page)}
+            >
+              {page}
+            </Button>
+          ))}
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.min(Math.ceil(totalCount / pageSize), p + 1))}
+            disabled={currentPage >= Math.ceil(totalCount / pageSize)}
+          >
+            下一页
+          </Button>
+        </div>
       </div>
     </div>
   )
