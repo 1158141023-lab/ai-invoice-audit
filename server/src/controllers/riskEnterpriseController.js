@@ -205,6 +205,12 @@ export const createRiskEnterprise = async (req, res, next) => {
       }
     }
 
+    // 自动使用第一个风险标签作为主要风险标签（如果前端没有提供）
+    const primaryRiskTag = enterpriseData.primaryRiskTag || 
+                           (enterpriseData.riskTags && enterpriseData.riskTags.length > 0 
+                             ? enterpriseData.riskTags[0] 
+                             : null);
+
     await db.query(
       `INSERT INTO risk_enterprise_list (
         enterprise_id, enterprise_name, unified_credit_code, taxpayer_id,
@@ -222,7 +228,7 @@ export const createRiskEnterprise = async (req, res, next) => {
         enterpriseData.listType,
         enterpriseData.listTypeCode,
         JSON.stringify(enterpriseData.riskTags || []),
-        enterpriseData.primaryRiskTag,
+        primaryRiskTag,
         enterpriseData.riskLevel,
         riskScore,
         enterpriseData.legalRepresentative,
@@ -311,6 +317,12 @@ export const updateRiskEnterprise = async (req, res, next) => {
     if (updates.riskTags) {
       updateFields.push('risk_tags = ?');
       params.push(JSON.stringify(updates.riskTags));
+      
+      // 如果没有提供primaryRiskTag，自动使用第一个风险标签
+      if (!updates.primaryRiskTag && updates.riskTags.length > 0) {
+        updateFields.push('primary_risk_tag = ?');
+        params.push(updates.riskTags[0]);
+      }
     }
     if (updates.primaryRiskTag) {
       updateFields.push('primary_risk_tag = ?');
