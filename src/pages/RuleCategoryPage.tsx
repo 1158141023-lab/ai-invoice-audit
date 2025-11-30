@@ -4,24 +4,15 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Plus, Edit, Trash2, MoveUp, MoveDown } from 'lucide-react'
+import { mockRuleCategories } from '@/data/mockData'
 
 const RuleCategoryPage = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 10
   
-  // 模拟分类数据，包含更多信息
-  const allCategories = [
-    { id: '1', name: '基础验证类', description: '基本的发票信息验证规则', sortOrder: 10, ruleCount: 5, isActive: true, createdBy: '张三', createdAt: '2025-01-15' },
-    { id: '2', name: '金额合规类', description: '金额相关的审核规则', sortOrder: 20, ruleCount: 8, isActive: true, createdBy: '张三', createdAt: '2025-01-15' },
-    { id: '3', name: '发票信息类', description: '发票信息完整性检查', sortOrder: 30, ruleCount: 6, isActive: true, createdBy: '李四', createdAt: '2025-01-16' },
-    { id: '4', name: '业务规则类', description: '业务逻辑相关规则', sortOrder: 40, ruleCount: 4, isActive: true, createdBy: '李四', createdAt: '2025-01-16' },
-    { id: '5', name: '合规性控制类', description: '合规性检查规则', sortOrder: 50, ruleCount: 7, isActive: true, createdBy: '王五', createdAt: '2025-01-17' },
-    { id: '6', name: '日常生活开支类', description: '日常开支审核规则', sortOrder: 60, ruleCount: 3, isActive: false, createdBy: '王五', createdAt: '2025-01-18' },
-    { id: '7', name: '高风险控制类', description: '高风险发票控制规则', sortOrder: 5, ruleCount: 9, isActive: true, createdBy: '管理员', createdAt: '2025-01-18' },
-    { id: '8', name: '补充材料类', description: '补充材料相关规则', sortOrder: 70, ruleCount: 2, isActive: true, createdBy: '赵六', createdAt: '2025-01-19' },
-    { id: '9', name: '审批合同类', description: '审批和合同相关规则', sortOrder: 80, ruleCount: 5, isActive: true, createdBy: '赵六', createdAt: '2025-01-20' },
-  ].sort((a, b) => a.sortOrder - b.sortOrder)
+  // 按排序字段排序
+  const allCategories = [...mockRuleCategories].sort((a, b) => a.sortOrder - b.sortOrder)
   
   const totalCount = allCategories.length
   const categories = allCategories.slice((currentPage - 1) * pageSize, currentPage * pageSize)

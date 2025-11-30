@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
+import { mockRuleCategories } from '../data/mockData';
 
 interface RuleCondition {
   id: string;
@@ -114,8 +115,12 @@ const RuleFormPage: React.FC = () => {
   }, [id]);
 
   const loadCategories = async () => {
-    // TODO: 从API加载分类
-    setCategories(['金额验证', '信息完整性', '业务合规', '风险控制', '税务合规']);
+    // 从规则分类模块加载启用的分类，按sortOrder排序
+    const activeCategories = mockRuleCategories
+      .filter(cat => cat.isActive)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map(cat => cat.name);
+    setCategories(activeCategories);
   };
 
   const loadRuleData = async () => {
