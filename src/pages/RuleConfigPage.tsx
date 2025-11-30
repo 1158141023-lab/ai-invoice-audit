@@ -18,8 +18,10 @@ const RuleConfigPage = () => {
     initRules();
   }, [initRules]);
   
-  // 按优先级排序（数字小的优先级高，排在前面）
-  const sortedRules = [...rules].sort((a, b) => a.priority - b.priority)
+  // 按创建时间排序（最新的在前）
+  const sortedRules = [...rules].sort((a, b) => 
+    new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  )
   const totalCount = sortedRules.length
   const paginatedRules = sortedRules.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
@@ -49,7 +51,8 @@ const RuleConfigPage = () => {
               <TableHead>规则分类</TableHead>
               <TableHead>规则名称</TableHead>
               <TableHead>描述</TableHead>
-              <TableHead>优先级</TableHead>
+              <TableHead>初审节点</TableHead>
+              <TableHead>复审节点</TableHead>
               <TableHead>状态</TableHead>
               <TableHead>创建人</TableHead>
               <TableHead>操作</TableHead>
@@ -63,7 +66,20 @@ const RuleConfigPage = () => {
                 </TableCell>
                 <TableCell className="font-medium">{rule.name}</TableCell>
                 <TableCell className="max-w-xs truncate">{rule.description}</TableCell>
-                <TableCell>{rule.priority}</TableCell>
+                <TableCell>
+                  {rule.firstReviewNode ? (
+                    <Badge variant="default" className="text-xs">{rule.firstReviewNode}</Badge>
+                  ) : (
+                    <span className="text-gray-400 text-xs">未设置</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {rule.secondReviewNode ? (
+                    <Badge variant="default" className="text-xs">{rule.secondReviewNode}</Badge>
+                  ) : (
+                    <span className="text-gray-400 text-xs">未设置</span>
+                  )}
+                </TableCell>
                 <TableCell>
                   <Badge variant={rule.isActive ? 'success' : 'secondary'}>
                     {rule.isActive ? '启用' : '禁用'}

@@ -24,6 +24,8 @@ const RuleFormPage: React.FC = () => {
     description: '',
     ruleConditionDescription: '',
     expenseCategories: [] as string[],
+    firstReviewNode: '',
+    secondReviewNode: '',
     isActive: true,
   });
 
@@ -47,6 +49,18 @@ const RuleFormPage: React.FC = () => {
     '广告宣传费',
     '维修费',
     '其他',
+  ];
+
+  // 审核节点选项
+  const reviewNodeOptions = [
+    'AI智能审核',
+    '部门主管审核',
+    '财务主管审核',
+    '总经理审批',
+    '财务总监审批',
+    '人工复核',
+    '风控审核',
+    '自动通过',
   ];
 
   // 加载规则分类
@@ -78,6 +92,8 @@ const RuleFormPage: React.FC = () => {
             description: rule.description,
             ruleConditionDescription: rule.ruleConditionDescription || rule.description,
             expenseCategories: rule.expenseCategories || [],
+            firstReviewNode: rule.firstReviewNode || '',
+            secondReviewNode: rule.secondReviewNode || '',
             isActive: rule.isActive,
           });
         } else {
@@ -137,8 +153,9 @@ const RuleFormPage: React.FC = () => {
         description: formData.description,
         ruleConditionDescription: formData.ruleConditionDescription,
         expenseCategories: formData.expenseCategories,
+        firstReviewNode: formData.firstReviewNode,
+        secondReviewNode: formData.secondReviewNode,
         conditions: [], // 暂时使用空数组
-        priority: 50, // 默认优先级
         isActive: formData.isActive,
       };
 
@@ -512,6 +529,63 @@ const RuleFormPage: React.FC = () => {
                 )}
               </div>
             </div>
+          </Card>
+
+          {/* 审核节点配置 */}
+          <Card className="p-6">
+            <h2 className="text-lg font-semibold mb-4">审核节点配置</h2>
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  初审节点
+                  <span className="text-gray-500 text-xs ml-2">(规则触发后第一个审核节点)</span>
+                </label>
+                <select
+                  value={formData.firstReviewNode}
+                  onChange={(e) => setFormData({ ...formData, firstReviewNode: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">请选择初审节点</option>
+                  {reviewNodeOptions.map(node => (
+                    <option key={node} value={node}>{node}</option>
+                  ))}
+                </select>
+                {formData.firstReviewNode && (
+                  <div className="mt-2">
+                    <Badge variant="default" className="text-xs">
+                      {formData.firstReviewNode}
+                    </Badge>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  复审节点
+                  <span className="text-gray-500 text-xs ml-2">(初审后的第二个审核节点)</span>
+                </label>
+                <select
+                  value={formData.secondReviewNode}
+                  onChange={(e) => setFormData({ ...formData, secondReviewNode: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">请选择复审节点</option>
+                  {reviewNodeOptions.map(node => (
+                    <option key={node} value={node}>{node}</option>
+                  ))}
+                </select>
+                {formData.secondReviewNode && (
+                  <div className="mt-2">
+                    <Badge variant="default" className="text-xs">
+                      {formData.secondReviewNode}
+                    </Badge>
+                  </div>
+                )}
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mt-4">
+              💡 提示：可选配置，不选择则跟随系统默认审核流程。初审节点通常为第一层审核，复审节点为更高层级的复核审批。
+            </p>
           </Card>
 
           {/* 规则判断条件 */}

@@ -48,7 +48,8 @@ export interface AuditRule {
   conditions: RuleCondition[]
   ruleConditionDescription?: string  // 规则判断条件描述（纯文本）
   expenseCategories?: string[]        // 适用的费用分类
-  priority: number
+  firstReviewNode?: string            // 初审节点
+  secondReviewNode?: string           // 复审节点
   isActive: boolean
   createdBy: string
   createdByName: string
