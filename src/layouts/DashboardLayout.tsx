@@ -30,11 +30,17 @@ const DashboardLayout = () => {
       children: [
         { path: '/rules', icon: Settings, label: '审核规则配置' },
         { path: '/rule-categories', icon: Folder, label: '规则分类配置' },
-        { path: '/records', icon: History, label: '审核记录查询' },
         { path: '/risk-enterprises', icon: Shield, label: '风险企业管理' },
       ],
     },
-    { path: '/statistics', icon: BarChart3, label: '统计分析' },
+    {
+      label: '数据统计分析',
+      icon: BarChart3,
+      children: [
+        { path: '/statistics', icon: BarChart3, label: '统计分析' },
+        { path: '/records', icon: History, label: '审核记录查询' },
+      ],
+    },
     {
       label: '用户权限管理',
       icon: Users,
