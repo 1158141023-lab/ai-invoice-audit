@@ -66,16 +66,19 @@ const RuleConfigPage = () => {
                 <TableCell className="font-medium">{rule.name}</TableCell>
                 <TableCell className="max-w-xs truncate">{rule.description}</TableCell>
                 <TableCell>
-                  <Badge 
-                    variant={
-                      rule.auditStatus === '待初审' ? 'default' :
-                      rule.auditStatus === '待复审' ? 'outline' :
-                      'success'
-                    }
-                    className="text-xs"
-                  >
-                    {rule.auditStatus}
-                  </Badge>
+                  {rule.auditStatus === '待初审' ? (
+                    <Badge className="text-xs bg-blue-100 text-blue-700 border-blue-300">
+                      待初审
+                    </Badge>
+                  ) : rule.auditStatus === '待复审' ? (
+                    <Badge className="text-xs bg-orange-100 text-orange-700 border-orange-300">
+                      待复审
+                    </Badge>
+                  ) : (
+                    <Badge className="text-xs bg-green-100 text-green-700 border-green-300">
+                      完成
+                    </Badge>
+                  )}
                 </TableCell>
                 <TableCell>
                   <Badge variant={rule.isActive ? 'success' : 'secondary'}>
