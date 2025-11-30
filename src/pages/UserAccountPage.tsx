@@ -7,8 +7,11 @@ import { Plus, Edit, Trash2, Lock, Unlock } from 'lucide-react'
 
 const UserAccountPage = () => {
   const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+  
   // 模拟用户账号数据
-  const [users] = useState([
+  const [allUsers] = useState([
     { id: '1', username: 'admin', realName: '系统管理员', role: '管理员', status: 'active', email: 'admin@example.com', createdAt: '2025-01-10', lastLogin: '2025-11-30 18:30' },
     { id: '2', username: 'zhangsan', realName: '张三', role: '审核员', status: 'active', email: 'zhangsan@example.com', createdAt: '2025-01-15', lastLogin: '2025-11-30 15:20' },
     { id: '3', username: 'lisi', realName: '李四', role: '审核员', status: 'active', email: 'lisi@example.com', createdAt: '2025-01-15', lastLogin: '2025-11-30 14:10' },
@@ -16,6 +19,10 @@ const UserAccountPage = () => {
     { id: '5', username: 'zhaoliu', realName: '赵六', role: '基础财务', status: 'active', email: 'zhaoliu@example.com', createdAt: '2025-01-17', lastLogin: '2025-11-29 16:30' },
     { id: '6', username: 'qianqi', realName: '钱七', role: '基础财务', status: 'inactive', email: 'qianqi@example.com', createdAt: '2025-01-18', lastLogin: '2025-11-25 09:15' },
   ])
+
+  // 分页数据
+  const totalCount = allUsers.length;
+  const users = allUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const getRoleBadgeColor = (role: string) => {
     const colors: Record<string, 'default' | 'success' | 'warning' | 'outline'> = {
@@ -140,6 +147,41 @@ const UserAccountPage = () => {
             ))}
           </TableBody>
         </Table>
+      </div>
+
+      {/* 分页 */}
+      <div className="flex justify-between items-center">
+        <p className="text-sm text-gray-600">
+          共 {totalCount} 条记录，每页 {pageSize} 条，当前第 {currentPage}/{Math.ceil(totalCount / pageSize) || 1} 页
+        </p>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+          >
+            上一页
+          </Button>
+          {Array.from({ length: Math.ceil(totalCount / pageSize) || 1 }, (_, i) => i + 1).map(page => (
+            <Button
+              key={page}
+              variant={currentPage === page ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setCurrentPage(page)}
+            >
+              {page}
+            </Button>
+          ))}
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.min(Math.ceil(totalCount / pageSize), p + 1))}
+            disabled={currentPage >= Math.ceil(totalCount / pageSize)}
+          >
+            下一页
+          </Button>
+        </div>
       </div>
     </div>
   )

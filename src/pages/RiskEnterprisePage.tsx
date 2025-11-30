@@ -16,16 +16,22 @@ const RiskEnterprisePage: React.FC = () => {
   const [enterprises, setEnterprises] = useState<any[]>([]);
   const [statistics, setStatistics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const pageSize = 10;
 
   // 加载数据
   useEffect(() => {
     loadData();
-  }, [listTypeFilter, riskLevelFilter, searchTerm]);
+  }, [listTypeFilter, riskLevelFilter, searchTerm, currentPage]);
 
   const loadData = async () => {
     try {
       setLoading(true);
-      const params: any = {};
+      const params: any = {
+        page: currentPage,
+        limit: pageSize,
+      };
       if (listTypeFilter !== 'all') params.listType = listTypeFilter;
       if (riskLevelFilter !== 'all') params.riskLevel = riskLevelFilter;
       if (searchTerm) params.search = searchTerm;
@@ -36,6 +42,7 @@ const RiskEnterprisePage: React.FC = () => {
       ]);
 
       setEnterprises(enterpriseData.data || []);
+      setTotalCount(enterpriseData.pagination?.total || 0);
       setStatistics(statsData);
     } catch (error) {
       console.error('加载数据失败:', error);
@@ -266,12 +273,59 @@ const RiskEnterprisePage: React.FC = () => {
       {/* 分页 */}
       <div className="flex justify-between items-center">
         <p className="text-sm text-gray-600">
-          共 {enterprises.length} 条记录
+          共 {totalCount} 条记录，每页 {pageSize} 条，当前第 {currentPage}/{Math.ceil(totalCount / pageSize) || 1} 页
         </p>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">上一页</Button>
-          <Button variant="outline" size="sm">1</Button>
-          <Button variant="outline" size="sm">下一页</Button>
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+          >
+            上一页
+          </Button>
+          {Array.from({ length: Math.ceil(totalCount / pageSize) || 1 }, (_, i) => i + 1)
+            .filter(page => {
+              // 显示当前页前后2页
+              return page === 1 || 
+                     page === Math.ceil(totalCount / pageSize) || 
+                     Math.abs(page - currentPage) <= 2;
+            })
+            .map((page, index, array) => {
+              // 添加省略号
+              if (index > 0 && array[index - 1] !== page - 1) {
+                return (
+                  <React.Fragment key={`ellipsis-${page}`}>
+                    <span className="px-2 py-1 text-gray-400">...</span>
+                    <Button
+                      variant={currentPage === page ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </Button>
+                  </React.Fragment>
+                );
+              }
+              return (
+                <Button
+                  key={page}
+                  variant={currentPage === page ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </Button>
+              );
+            })}
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.min(Math.ceil(totalCount / pageSize), p + 1))}
+            disabled={currentPage >= Math.ceil(totalCount / pageSize)}
+          >
+            下一页
+          </Button>
         </div>
       </div>
     </div>

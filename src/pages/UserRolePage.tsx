@@ -7,8 +7,11 @@ import { Plus, Edit, Trash2, Shield } from 'lucide-react'
 
 const UserRolePage = () => {
   const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+  
   // 模拟角色数据
-  const [roles] = useState([
+  const [allRoles] = useState([
     { 
       id: '1', 
       name: '管理员', 
@@ -60,6 +63,10 @@ const UserRolePage = () => {
       isSystem: false,
     },
   ])
+
+  // 分页数据
+  const totalCount = allRoles.length;
+  const roles = allRoles.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <div className="p-6 space-y-6">
@@ -198,6 +205,41 @@ const UserRolePage = () => {
               <li>自定义角色可以根据业务需求灵活配置权限</li>
             </ul>
           </div>
+        </div>
+      </div>
+
+      {/* 分页 */}
+      <div className="flex justify-between items-center">
+        <p className="text-sm text-gray-600">
+          共 {totalCount} 条记录，每页 {pageSize} 条，当前第 {currentPage}/{Math.ceil(totalCount / pageSize) || 1} 页
+        </p>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+          >
+            上一页
+          </Button>
+          {Array.from({ length: Math.ceil(totalCount / pageSize) || 1 }, (_, i) => i + 1).map(page => (
+            <Button
+              key={page}
+              variant={currentPage === page ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setCurrentPage(page)}
+            >
+              {page}
+            </Button>
+          ))}
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setCurrentPage(p => Math.min(Math.ceil(totalCount / pageSize), p + 1))}
+            disabled={currentPage >= Math.ceil(totalCount / pageSize)}
+          >
+            下一页
+          </Button>
         </div>
       </div>
     </div>
