@@ -25,7 +25,6 @@ const RuleFormPage: React.FC = () => {
     category: '',
     name: '',
     description: '',
-    ruleType: 'basic' as 'basic' | 'amount' | 'info' | 'business' | 'compliance',
     priority: 50,
     isActive: true,
     action: 'flag' as 'flag' | 'reject' | 'approve' | 'review',
@@ -35,15 +34,6 @@ const RuleFormPage: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
-
-  // 规则类型选项
-  const ruleTypes = [
-    { value: 'basic', label: '基础规则', desc: '基本的发票信息验证' },
-    { value: 'amount', label: '金额规则', desc: '金额相关的审核规则' },
-    { value: 'info', label: '信息规则', desc: '发票信息完整性检查' },
-    { value: 'business', label: '业务规则', desc: '业务逻辑相关规则' },
-    { value: 'compliance', label: '合规规则', desc: '合规性检查规则' },
-  ];
 
   // 触发动作选项
   const actions = [
@@ -300,42 +290,21 @@ const RuleFormPage: React.FC = () => {
           <Card className="p-6">
             <h2 className="text-lg font-semibold mb-4">基本信息</h2>
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    规则分类 <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  >
-                    <option value="">请选择分类</option>
-                    {categories.map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    规则类型 <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    value={formData.ruleType}
-                    onChange={(e) => setFormData({ ...formData, ruleType: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  >
-                    {ruleTypes.map(type => (
-                      <option key={type.value} value={type.value}>{type.label}</option>
-                    ))}
-                  </select>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {ruleTypes.find(t => t.value === formData.ruleType)?.desc}
-                  </p>
-                </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  规则分类 <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={formData.category}
+                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                >
+                  <option value="">请选择分类</option>
+                  {categories.map(cat => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
               </div>
 
               <div>
