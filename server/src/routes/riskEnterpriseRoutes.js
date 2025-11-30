@@ -12,18 +12,21 @@ import { authenticateToken, authorizeRoles } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// 所有路由都需要认证
-router.use(authenticateToken);
+// 开发环境暂时关闭认证，生产环境请取消注释
+// router.use(authenticateToken);
 
 // 风险企业管理
 router.get('/', getRiskEnterprises); // 所有角色可查看
 router.get('/statistics', getRiskEnterpriseStatistics); // 统计数据
+router.get('/tags/list', getRiskTags); // 获取风险标签列表（必须在 /:id 之前）
 router.get('/:id', getRiskEnterpriseById); // 查看详情
-router.post('/', authorizeRoles('admin', 'auditor'), createRiskEnterprise); // 仅管理员和审核员可创建
-router.put('/:id', authorizeRoles('admin', 'auditor'), updateRiskEnterprise); // 仅管理员和审核员可更新
-router.delete('/:id', authorizeRoles('admin'), deleteRiskEnterprise); // 仅管理员可删除
+router.post('/', createRiskEnterprise); // 创建企业（开发环境暂不需要权限）
+router.put('/:id', updateRiskEnterprise); // 更新企业（开发环境暂不需要权限）
+router.delete('/:id', deleteRiskEnterprise); // 删除企业（开发环境暂不需要权限）
 
-// 风险标签管理
-router.get('/tags/list', getRiskTags); // 获取风险标签列表
+// 生产环境路由配置（带认证和权限控制）：
+// router.post('/', authenticateToken, authorizeRoles('admin', 'auditor'), createRiskEnterprise);
+// router.put('/:id', authenticateToken, authorizeRoles('admin', 'auditor'), updateRiskEnterprise);
+// router.delete('/:id', authenticateToken, authorizeRoles('admin'), deleteRiskEnterprise);
 
 export default router;
