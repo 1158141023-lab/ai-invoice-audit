@@ -24,6 +24,7 @@ const RuleFormPage: React.FC = () => {
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [translating, setTranslating] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
 
   // 费用分类选项
@@ -138,6 +139,98 @@ const RuleFormPage: React.FC = () => {
     }
   };
 
+  // AI智能转译功能
+  const handleAutoTranslate = async () => {
+    if (!formData.description.trim()) {
+      setError('请先输入规则描述');
+      return;
+    }
+
+    try {
+      setTranslating(true);
+      setError('');
+
+      // 模拟 AI 转译过程（可以后续替换为真实的 AI API）
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      // 智能解析规则描述，生成结构化判断条件
+      const translatedCondition = generateConditionFromDescription(formData.description);
+      
+      setFormData({
+        ...formData,
+        ruleConditionDescription: translatedCondition
+      });
+    } catch (error: any) {
+      console.error('转译失败:', error);
+      setError('转译失败，请重试');
+    } finally {
+      setTranslating(false);
+    }
+  };
+
+  // 根据描述生成判断条件
+  const generateConditionFromDescription = (description: string): string => {
+    const desc = description.toLowerCase();
+    let conditions: string[] = [];
+
+    // 解析关键词并生成条件
+    
+    // 金额相关
+    if (desc.includes('金额') || desc.includes('价格') || desc.includes('大于') || desc.includes('超过')) {
+      const amountMatch = desc.match(/(\d+)/);
+      const amount = amountMatch ? amountMatch[1] : '10000';
+      conditions.push(`发票金额 > ${amount}元`);
+    }
+
+    // 风险企业相关
+    if (desc.includes('风险') || desc.includes('黑名单') || desc.includes('灰名单')) {
+      conditions.push('销售方在风险企业名单中');
+    }
+
+    // 发票类型相关
+    if (desc.includes('增值税专用发票')) {
+      conditions.push('发票类型 = 增值税专用发票');
+    } else if (desc.includes('电子发票')) {
+      conditions.push('发票类型 = 电子发票');
+    }
+
+    // 税额相关
+    if (desc.includes('税额')) {
+      conditions.push('税额符合规定比例');
+    }
+
+    // 审批相关
+    if (desc.includes('审批') || desc.includes('复核')) {
+      conditions.push('需要人工审批');
+    }
+
+    // 差旅费相关
+    if (desc.includes('差旅')) {
+      conditions.push('费用类型 = 差旅费');
+    }
+
+    // 招待费相关
+    if (desc.includes('招待') || desc.includes('业务招待')) {
+      conditions.push('费用类型 = 业务招待费');
+    }
+
+    // 限额相关
+    if (desc.includes('限额')) {
+      conditions.push('检查是否超过预算限额');
+    }
+
+    // 如果没有解析出条件，生成通用模板
+    if (conditions.length === 0) {
+      conditions = [
+        '根据规则描述设置具体判断条件',
+        '字段条件：[请根据实际需求填写]',
+        '阈值条件：[请根据实际需求填写]'
+      ];
+    }
+
+    // 格式化输出
+    return conditions.map((cond, index) => `${index + 1}. ${cond}`).join('\n');
+  };
 
   if (loading && isEditMode) {
     return (
@@ -292,8 +385,32 @@ const RuleFormPage: React.FC = () => {
 
           {/* 规则判断条件 */}
           <Card className="p-6">
-            <h2 className="text-lg font-semibold mb-4">规则判断条件 <span className="text-red-500">*</span></h2>
-            <p className="text-sm text-gray-500 mb-4">描述规则的具体判断条件和逻辑</p>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold">规则判断条件 <span className="text-red-500">*</span></h2>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleAutoTranslate}
+                disabled={translating || !formData.description.trim()}
+                className="flex items-center gap-2"
+              >
+                {translating ? (
+                  <>
+                    <span className="animate-spin">⏳</span>
+                    AI转译中...
+                  </>
+                ) : (
+                  <>
+                    <span>✨</span>
+                    AI智能转译
+                  </>
+                )}
+              </Button>
+            </div>
+            <p className="text-sm text-gray-500 mb-4">
+              描述规则的具体判断条件和逻辑，或点击“AI智能转译”按钮根据上方规则描述自动生成
+            </p>
             <textarea
               value={formData.ruleConditionDescription}
               onChange={(e) => setFormData({ ...formData, ruleConditionDescription: e.target.value })}
@@ -302,9 +419,15 @@ const RuleFormPage: React.FC = () => {
               placeholder="例如：&#10;1. 发票金额大于10000元&#10;2. 销售方在风险名单中&#10;3. 发票类型为增值税专用发票且税额超过限额"
               required
             />
-            <p className="text-xs text-gray-500 mt-2">
-              💡 提示：请详细描述规则的判断逻辑，包括字段、条件和阈值等信息
-            </p>
+            <div className="mt-2 flex items-start gap-2 text-xs text-gray-500">
+              <span>💡</span>
+              <div>
+                <p>提示：请详细描述规则的判断逻辑，包括字段、条件和阈值等信息</p>
+                <p className="mt-1 text-blue-600">
+                  ✨ 使用AI转译：先在上方填写规则描述，然后点击“AI智能转译”按钮，系统将自动解析并生成结构化的判断条件
+                </p>
+              </div>
+            </div>
           </Card>
 
           {/* 规则状态 */}
