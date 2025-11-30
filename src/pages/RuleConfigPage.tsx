@@ -11,8 +11,10 @@ const RuleConfigPage = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 10
   
-  const totalCount = mockRules.length
-  const paginatedRules = mockRules.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  // 按优先级排序（数字小的优先级高，排在前面）
+  const sortedRules = [...mockRules].sort((a, b) => a.priority - b.priority)
+  const totalCount = sortedRules.length
+  const paginatedRules = sortedRules.slice((currentPage - 1) * pageSize, currentPage * pageSize)
   
   return (
     <div className="p-6 space-y-6">
