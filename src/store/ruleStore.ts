@@ -9,6 +9,7 @@ interface RuleStore {
   deleteRule: (id: string) => void;
   getRuleById: (id: string) => AuditRule | undefined;
   initRules: () => void;
+  auditRule: (id: string, nextStatus: '待复审' | '完成') => void;
 }
 
 export const useRuleStore = create<RuleStore>((set, get) => ({
@@ -65,5 +66,21 @@ export const useRuleStore = create<RuleStore>((set, get) => ({
   // 根据ID获取规则
   getRuleById: (id) => {
     return get().rules.find((rule) => rule.id === id);
+  },
+
+  // 审核规则（更新审核状态）
+  auditRule: (id, nextStatus) => {
+    const updatedRules = get().rules.map((rule) =>
+      rule.id === id
+        ? {
+            ...rule,
+            auditStatus: nextStatus,
+            updatedAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
+          }
+        : rule
+    );
+
+    set({ rules: updatedRules });
+    localStorage.setItem('audit_rules', JSON.stringify(updatedRules));
   },
 }));

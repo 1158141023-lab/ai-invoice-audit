@@ -530,31 +530,50 @@ const RuleFormPage: React.FC = () => {
               <label className="block text-sm font-medium text-gray-700 mb-3">
                 当前审核状态 <span className="text-red-500">*</span>
               </label>
-              <div className="grid grid-cols-3 gap-3">
-                {auditStatusOptions.map(status => (
-                  <button
-                    key={status}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, auditStatus: status })}
-                    className={`
-                      p-4 rounded-lg border-2 transition-all text-center font-medium
-                      ${formData.auditStatus === status
-                        ? status === '待初审' 
-                          ? 'bg-blue-50 border-blue-500 text-blue-700'
-                          : status === '待复审'
-                          ? 'bg-orange-50 border-orange-500 text-orange-700'
-                          : 'bg-green-50 border-green-500 text-green-700'
-                        : 'bg-white border-gray-200 hover:border-gray-300 text-gray-700'
-                      }
-                    `}
-                  >
-                    {status}
-                  </button>
-                ))}
-              </div>
-              <p className="text-xs text-gray-500 mt-3">
-                💡 提示：待初审表示规则刚创建需要初步审核；待复审表示初审通过需要复核；完成表示所有审核已完成。
-              </p>
+              
+              {isEditMode ? (
+                // 编辑模式：只显示当前状态，不可修改
+                <div className="p-4 rounded-lg border-2 bg-gray-50 border-gray-300">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <Badge className={`
+                        text-sm font-medium
+                        ${formData.auditStatus === '待初审' 
+                          ? 'bg-blue-100 text-blue-700 border-blue-300'
+                          : formData.auditStatus === '待复审'
+                          ? 'bg-orange-100 text-orange-700 border-orange-300'
+                          : 'bg-green-100 text-green-700 border-green-300'
+                        }
+                      `}>
+                        {formData.auditStatus}
+                      </Badge>
+                      <span className="text-sm text-gray-600">
+                        {formData.auditStatus === '待初审' && '等待初审人员审核'}
+                        {formData.auditStatus === '待复审' && '等待复审人员审核'}
+                        {formData.auditStatus === '完成' && '已完成所有审核流程'}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-3">
+                    💡 提示：审核状态通过审核流程自动更新，不支持手动修改。请在规则列表中进行审核操作。
+                  </p>
+                </div>
+              ) : (
+                // 新增模式：默认为待初审，不可修改
+                <div className="p-4 rounded-lg border-2 bg-blue-50 border-blue-500">
+                  <div className="flex items-center gap-3">
+                    <Badge className="bg-blue-100 text-blue-700 border-blue-300 text-sm font-medium">
+                      待初审
+                    </Badge>
+                    <span className="text-sm text-blue-700">
+                      新建规则将自动设置为"待初审"状态
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-3">
+                    💡 提示：规则创建后需要经过初审和复审流程，最终完成审核。
+                  </p>
+                </div>
+              )}
             </div>
           </Card>
 

@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
-import { Plus, Edit, Copy, Trash2 } from 'lucide-react'
+import { Plus, Edit, Copy, Trash2, CheckCircle } from 'lucide-react'
 import { useRuleStore } from '@/store/ruleStore'
+import { useAuthStore } from '@/store/authStore'
 import type { AuditStatus } from '@/types'
 
 const RuleConfigPage = () => {
@@ -13,7 +14,8 @@ const RuleConfigPage = () => {
   const [activeTab, setActiveTab] = useState<'全部' | AuditStatus>('全部')
   const pageSize = 10
   
-  const { rules, initRules, deleteRule } = useRuleStore();
+  const { rules, initRules, deleteRule, auditRule } = useRuleStore();
+  const { user } = useAuthStore();
 
   // 初始化规则数据
   useEffect(() => {
@@ -41,6 +43,33 @@ const RuleConfigPage = () => {
     if (window.confirm('确定要删除该规则吗？')) {
       deleteRule(id);
     }
+  };
+
+  // 处理审核操作
+  const handleAudit = (id: string, currentStatus: AuditStatus) => {
+    let nextStatus: '待复审' | '完成';
+    let message: string;
+
+    if (currentStatus === '待初审') {
+      nextStatus = '待复审';
+      message = '确认通过初审，将规则状态更改为"待复审"？';
+    } else if (currentStatus === '待复审') {
+      nextStatus = '完成';
+      message = '确认通过复审，将规则状态更改为"完成"？';
+    } else {
+      alert('该规则已完成审核');
+      return;
+    }
+
+    if (window.confirm(message)) {
+      auditRule(id, nextStatus);
+      alert(`审核成功！规则状态已更新为"${nextStatus}"`);
+    }
+  };
+
+  // 判断是否可以审核（简化版：所有登录用户都可以审核）
+  const canAudit = (rule: any) => {
+    return user && rule.auditStatus !== '完成';
   };
   
   // 计算各状态的数量
@@ -174,6 +203,17 @@ const RuleConfigPage = () => {
                 <TableCell>{rule.createdByName}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
+                    {canAudit(rule) && (
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => handleAudit(rule.id, rule.auditStatus)}
+                        title={rule.auditStatus === '待初审' ? '初审通过' : '复审通过'}
+                        className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                      >
+                        <CheckCircle size={16} />
+                      </Button>
+                    )}
                     <Button 
                       variant="ghost" 
                       size="sm"
