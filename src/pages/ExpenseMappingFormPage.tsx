@@ -16,7 +16,7 @@ const ExpenseMappingFormPage = () => {
     expenseCategory: '',
     financeType: '',
     accountSubject: '',
-    user: '',
+    industry: '',
     remark: '',
     isActive: true,
   })
@@ -57,17 +57,20 @@ const ExpenseMappingFormPage = () => {
     '其他',
   ]
 
-  // 费用用户选项
-  const userOptions = [
-    '全部用户',
-    '运营部',
-    '主播部',
-    '市场部',
-    '人力资源部',
-    '财务部',
-    '技术部',
-    '萌宠主播',
-    '美食主播',
+  // 适用行业选项
+  const industryOptions = [
+    '通用',
+    '电商直播',
+    '服饰穿搭',
+    '美妆个护',
+    '美食探店',
+    '萌宠',
+    '母婴亲子',
+    '家居生活',
+    '数码科技',
+    '图书文娱',
+    '运动健身',
+    '汽车',
   ]
 
   // 加载编辑数据
@@ -81,7 +84,7 @@ const ExpenseMappingFormPage = () => {
         expenseCategory: '业务宣传费',
         financeType: '销售费用',
         accountSubject: '6601-销售费用-广告宣传费',
-        user: '全部用户',
+        industry: '通用',
         remark: '线上广告投放',
         isActive: true,
       })
@@ -109,8 +112,8 @@ const ExpenseMappingFormPage = () => {
       setError('请输入会计科目（财务对照）')
       return false
     }
-    if (!formData.user.trim()) {
-      setError('请选择费用用户')
+    if (!formData.industry.trim()) {
+      setError('请选择适用行业')
       return false
     }
     return true
@@ -282,21 +285,21 @@ const ExpenseMappingFormPage = () => {
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                费用用户 <span className="text-red-500">*</span>
+                适用行业 <span className="text-red-500">*</span>
               </label>
               <select
-                value={formData.user}
-                onChange={(e) => setFormData({ ...formData, user: e.target.value })}
+                value={formData.industry}
+                onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
               >
-                <option value="">请选择费用用户</option>
-                {userOptions.map(user => (
-                  <option key={user} value={user}>{user}</option>
+                <option value="">请选择适用行业</option>
+                {industryOptions.map(industry => (
+                  <option key={industry} value={industry}>{industry}</option>
                 ))}
               </select>
               <p className="text-xs text-gray-500 mt-1">
-                选择该费用归类适用的部门或用户
+                选择该费用归类适用的行业类目
               </p>
             </div>
 

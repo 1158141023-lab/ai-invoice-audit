@@ -14,7 +14,7 @@ const mockExpenseMappings = [
     expenseCategory: '业务宣传费', 
     financeType: '销售费用', 
     accountSubject: '6601-销售费用-广告宣传费',
-    user: '全部用户',
+    industry: '通用',
     remark: '线上广告投放',
     isActive: true,
     createdBy: '管理员',
@@ -27,7 +27,7 @@ const mockExpenseMappings = [
     expenseCategory: '直播必须硬件设备', 
     financeType: '固定资产', 
     accountSubject: '1601-固定资产-电子设备',
-    user: '运营部',
+    industry: '电商直播',
     remark: '摄像头、补光灯等',
     isActive: true,
     createdBy: '张三',
@@ -40,7 +40,7 @@ const mockExpenseMappings = [
     expenseCategory: '主播所穿服饰饰品', 
     financeType: '主营业务成本', 
     accountSubject: '5101-主营业务成本-直播成本',
-    user: '主播部',
+    industry: '服饰穿搭',
     remark: '直播用服装',
     isActive: true,
     createdBy: '李四',
@@ -53,7 +53,7 @@ const mockExpenseMappings = [
     expenseCategory: '租赁费及物业管理费', 
     financeType: '管理费用', 
     accountSubject: '6602-管理费用-租赁费',
-    user: '全部用户',
+    industry: '通用',
     remark: '直播间租赁',
     isActive: true,
     createdBy: '王五',
@@ -66,7 +66,7 @@ const mockExpenseMappings = [
     expenseCategory: '主播技能提升', 
     financeType: '管理费用', 
     accountSubject: '6602-管理费用-培训费',
-    user: '人力资源部',
+    industry: '通用',
     remark: '主播话术培训',
     isActive: true,
     createdBy: '赵六',
@@ -79,7 +79,7 @@ const mockExpenseMappings = [
     expenseCategory: '投流支出', 
     financeType: '销售费用', 
     accountSubject: '6601-销售费用-推广费',
-    user: '市场部',
+    industry: '电商直播',
     remark: '抖音、快手投流',
     isActive: true,
     createdBy: '管理员',
@@ -92,7 +92,7 @@ const mockExpenseMappings = [
     expenseCategory: '美食探店相关支出', 
     financeType: '主营业务成本', 
     accountSubject: '5101-主营业务成本-探店成本',
-    user: '美食主播',
+    industry: '美食探店',
     remark: '探店拍摄消费',
     isActive: true,
     createdBy: '张三',
@@ -105,7 +105,7 @@ const mockExpenseMappings = [
     expenseCategory: '主播颜值管理支出', 
     financeType: '销售费用', 
     accountSubject: '6601-销售费用-形象管理费',
-    user: '主播部',
+    industry: '美妆个护',
     remark: '主播造型管理',
     isActive: true,
     createdBy: '李四',
@@ -118,7 +118,7 @@ const mockExpenseMappings = [
     expenseCategory: '萌宠主播相关支出', 
     financeType: '主营业务成本', 
     accountSubject: '5101-主营业务成本-萌宠成本',
-    user: '萌宠主播',
+    industry: '萌宠',
     remark: '宠物食品、用品',
     isActive: true,
     createdBy: '王五',
@@ -131,7 +131,7 @@ const mockExpenseMappings = [
     expenseCategory: '办公费', 
     financeType: '管理费用', 
     accountSubject: '6602-管理费用-办公费',
-    user: '全部用户',
+    industry: '通用',
     remark: '日常办公耗材',
     isActive: true,
     createdBy: '赵六',
@@ -220,7 +220,7 @@ const ExpenseMappingPage = () => {
               <TableHead className="w-36">费用分类</TableHead>
               <TableHead className="w-28">费用类型</TableHead>
               <TableHead className="w-48">会计科目</TableHead>
-              <TableHead className="w-24">费用用户</TableHead>
+              <TableHead className="w-24">适用行业</TableHead>
               <TableHead>备注</TableHead>
               <TableHead className="w-20">状态</TableHead>
               <TableHead className="w-24">创建人</TableHead>
@@ -255,7 +255,7 @@ const ExpenseMappingPage = () => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="text-sm text-gray-700">{mapping.user}</div>
+                  <div className="text-sm text-gray-700">{mapping.industry}</div>
                 </TableCell>
                 <TableCell>
                   <div className="text-sm text-gray-600 max-w-xs truncate" title={mapping.remark}>
