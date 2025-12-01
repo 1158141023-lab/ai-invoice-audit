@@ -5,10 +5,12 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Plus, Edit, Copy, Trash2 } from 'lucide-react'
 import { useRuleStore } from '@/store/ruleStore'
+import type { AuditStatus } from '@/types'
 
 const RuleConfigPage = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1)
+  const [activeTab, setActiveTab] = useState<'全部' | AuditStatus>('全部')
   const pageSize = 10
   
   const { rules, initRules, deleteRule } = useRuleStore();
@@ -18,18 +20,36 @@ const RuleConfigPage = () => {
     initRules();
   }, [initRules]);
   
+  // 按审核状态筛选
+  const filteredRules = activeTab === '全部' 
+    ? rules 
+    : rules.filter(rule => rule.auditStatus === activeTab)
+  
   // 按创建时间排序（最新的在前）
-  const sortedRules = [...rules].sort((a, b) => 
+  const sortedRules = [...filteredRules].sort((a, b) => 
     new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   )
   const totalCount = sortedRules.length
   const paginatedRules = sortedRules.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  
+  // 切换Tab时重置到第一页
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [activeTab])
 
   const handleDelete = (id: string) => {
     if (window.confirm('确定要删除该规则吗？')) {
       deleteRule(id);
     }
   };
+  
+  // 计算各状态的数量
+  const statusCounts = {
+    '全部': rules.length,
+    '待初审': rules.filter(r => r.auditStatus === '待初审').length,
+    '待复审': rules.filter(r => r.auditStatus === '待复审').length,
+    '完成': rules.filter(r => r.auditStatus === '完成').length,
+  }
   
   return (
     <div className="p-6 space-y-6">
@@ -42,6 +62,72 @@ const RuleConfigPage = () => {
           <Plus size={18} className="mr-2" />
           新增规则
         </Button>
+      </div>
+
+      {/* 审核状态Tab页签 */}
+      <div className="bg-white rounded-lg border">
+        <div className="flex border-b">
+          <button
+            onClick={() => setActiveTab('全部')}
+            className={`
+              px-6 py-3 text-sm font-medium border-b-2 transition-colors
+              ${activeTab === '全部'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+              }
+            `}
+          >
+            全部
+            <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600">
+              {statusCounts['全部']}
+            </span>
+          </button>
+          <button
+            onClick={() => setActiveTab('待初审')}
+            className={`
+              px-6 py-3 text-sm font-medium border-b-2 transition-colors
+              ${activeTab === '待初审'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+              }
+            `}
+          >
+            待初审
+            <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700">
+              {statusCounts['待初审']}
+            </span>
+          </button>
+          <button
+            onClick={() => setActiveTab('待复审')}
+            className={`
+              px-6 py-3 text-sm font-medium border-b-2 transition-colors
+              ${activeTab === '待复审'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+              }
+            `}
+          >
+            待复审
+            <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-orange-100 text-orange-700">
+              {statusCounts['待复审']}
+            </span>
+          </button>
+          <button
+            onClick={() => setActiveTab('完成')}
+            className={`
+              px-6 py-3 text-sm font-medium border-b-2 transition-colors
+              ${activeTab === '完成'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+              }
+            `}
+          >
+            完成
+            <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-700">
+              {statusCounts['完成']}
+            </span>
+          </button>
+        </div>
       </div>
 
       <div className="bg-white rounded-lg border">
