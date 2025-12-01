@@ -70,7 +70,7 @@ const DashboardLayout = () => {
           >
             {collapsed ? <Menu size={20} /> : <X size={20} />}
           </button>
-          <h1 className="text-xl font-bold text-primary">AI智能审核引擎</h1>
+          <h1 className="text-xl font-bold text-primary">自动化审核</h1>
         </div>
 
         <div className="flex-1 max-w-md mx-8">
