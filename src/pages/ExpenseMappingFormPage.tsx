@@ -3,11 +3,16 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ArrowLeft, Save } from 'lucide-react'
+import { useExpenseMappingStore } from '@/store/expenseMappingStore'
+import { useAuthStore } from '@/store/authStore'
 
 const ExpenseMappingFormPage = () => {
   const navigate = useNavigate()
   const { id } = useParams()
   const isEditMode = !!id
+  
+  const { addMapping, updateMapping, getMappingById } = useExpenseMappingStore()
+  const { user } = useAuthStore()
 
   // 表单数据
   const [formData, setFormData] = useState({
@@ -66,20 +71,21 @@ const ExpenseMappingFormPage = () => {
   // 加载编辑数据
   useEffect(() => {
     if (isEditMode && id) {
-      // TODO: 从API加载数据
-      // 模拟数据
-      setFormData({
-        invoiceContent: '广告费',
-        taxCode: '304050201',
-        expenseCategory: '业务宣传费',
-        financeType: '销售费用',
-        accountSubject: '6601-销售费用-广告宣传费',
-        industry: '通用',
-        remark: '线上广告投放',
-        isActive: true,
-      })
+      const mapping = getMappingById(id)
+      if (mapping) {
+        setFormData({
+          invoiceContent: mapping.invoiceContent,
+          taxCode: mapping.taxCode,
+          expenseCategory: mapping.expenseCategory,
+          financeType: mapping.financeType,
+          accountSubject: mapping.accountSubject,
+          industry: mapping.industry,
+          remark: mapping.remark,
+          isActive: mapping.isActive,
+        })
+      }
     }
-  }, [id, isEditMode])
+  }, [id, isEditMode, getMappingById])
 
   const validateForm = () => {
     if (!formData.invoiceContent.trim()) {
@@ -120,11 +126,37 @@ const ExpenseMappingFormPage = () => {
     try {
       setLoading(true)
       
-      // TODO: 调用API保存数据
-      console.log(isEditMode ? '更新归类明细:' : '创建归类明细:', formData)
+      if (isEditMode && id) {
+        // 编辑模式：更新数据
+        updateMapping(id, {
+          invoiceContent: formData.invoiceContent,
+          taxCode: formData.taxCode,
+          expenseCategory: formData.expenseCategory,
+          financeType: formData.financeType,
+          accountSubject: formData.accountSubject,
+          industry: formData.industry,
+          remark: formData.remark,
+          isActive: formData.isActive,
+        })
+        console.log('更新归类明细成功:', id)
+      } else {
+        // 新增模式：添加数据
+        addMapping({
+          invoiceContent: formData.invoiceContent,
+          taxCode: formData.taxCode,
+          expenseCategory: formData.expenseCategory,
+          financeType: formData.financeType,
+          accountSubject: formData.accountSubject,
+          industry: formData.industry,
+          remark: formData.remark,
+          isActive: formData.isActive,
+          createdBy: user?.username || '用户',
+        })
+        console.log('创建归类明细成功')
+      }
       
-      // 模拟保存
-      await new Promise(resolve => setTimeout(resolve, 500))
+      // 模拟延迟
+      await new Promise(resolve => setTimeout(resolve, 300))
       
       navigate('/expense-mapping')
     } catch (error: any) {

@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Plus, Edit, Trash2, Search, FileText } from 'lucide-react'
+import { useExpenseMappingStore } from '@/store/expenseMappingStore'
 
-// 模拟费用归类明细数据
-const mockExpenseMappings = [
+// 初始模拟费用归类明细数据
+const initialMockExpenseMappings = [
   { 
     id: '1', 
     invoiceContent: '广告费', 
@@ -145,8 +146,15 @@ const ExpenseMappingPage = () => {
   const [searchKeyword, setSearchKeyword] = useState('')
   const pageSize = 10
   
+  const { mappings: allMappings, initMappings, deleteMapping } = useExpenseMappingStore()
+
+  // 初始化数据
+  useEffect(() => {
+    initMappings(initialMockExpenseMappings)
+  }, [initMappings])
+  
   // 搜索过滤
-  const filteredMappings = mockExpenseMappings.filter(mapping => 
+  const filteredMappings = allMappings.filter(mapping => 
     searchKeyword === '' || 
     mapping.invoiceContent.includes(searchKeyword) ||
     mapping.taxCode.includes(searchKeyword) ||
@@ -159,8 +167,7 @@ const ExpenseMappingPage = () => {
 
   const handleDelete = (id: string) => {
     if (window.confirm('确定要删除该费用归类明细吗？')) {
-      // TODO: 实现删除逻辑
-      console.log('删除归类明细:', id)
+      deleteMapping(id)
     }
   }
 
