@@ -7,19 +7,23 @@ import { Plus, Edit, Trash2, Tag } from 'lucide-react'
 
 // 模拟费用分类数据
 const mockExpenseCategories = [
-  { id: '1', name: '办公用品', code: 'OFFICE', description: '办公日常用品采购', sortOrder: 10, isActive: true, createdBy: '张三', createdAt: '2025-01-15', usageCount: 45 },
-  { id: '2', name: '差旅费', code: 'TRAVEL', description: '出差交通住宿费用', sortOrder: 20, isActive: true, createdBy: '张三', createdAt: '2025-01-15', usageCount: 78 },
-  { id: '3', name: '业务招待费', code: 'ENTERTAINMENT', description: '业务接待相关费用', sortOrder: 30, isActive: true, createdBy: '李四', createdAt: '2025-01-16', usageCount: 23 },
-  { id: '4', name: '通讯费', code: 'COMMUNICATION', description: '电话网络通讯费用', sortOrder: 40, isActive: true, createdBy: '李四', createdAt: '2025-01-16', usageCount: 56 },
-  { id: '5', name: '交通费', code: 'TRANSPORT', description: '日常交通费用', sortOrder: 50, isActive: true, createdBy: '王五', createdAt: '2025-01-17', usageCount: 34 },
-  { id: '6', name: '租赁费', code: 'RENT', description: '房屋设备租赁费用', sortOrder: 60, isActive: true, createdBy: '王五', createdAt: '2025-01-17', usageCount: 12 },
-  { id: '7', name: '水电费', code: 'UTILITY', description: '水电煤气等公用事业费用', sortOrder: 70, isActive: true, createdBy: '赵六', createdAt: '2025-01-18', usageCount: 29 },
-  { id: '8', name: '物业费', code: 'PROPERTY', description: '物业管理费用', sortOrder: 80, isActive: true, createdBy: '赵六', createdAt: '2025-01-18', usageCount: 18 },
-  { id: '9', name: '咨询服务费', code: 'CONSULTING', description: '咨询顾问服务费用', sortOrder: 90, isActive: true, createdBy: '管理员', createdAt: '2025-01-19', usageCount: 8 },
-  { id: '10', name: '培训费', code: 'TRAINING', description: '员工培训学习费用', sortOrder: 100, isActive: true, createdBy: '管理员', createdAt: '2025-01-19', usageCount: 15 },
-  { id: '11', name: '广告宣传费', code: 'MARKETING', description: '广告推广宣传费用', sortOrder: 110, isActive: true, createdBy: '管理员', createdAt: '2025-01-20', usageCount: 22 },
-  { id: '12', name: '维修费', code: 'MAINTENANCE', description: '设备维护维修费用', sortOrder: 120, isActive: true, createdBy: '张三', createdAt: '2025-01-20', usageCount: 19 },
-  { id: '13', name: '其他', code: 'OTHER', description: '其他未分类费用', sortOrder: 999, isActive: true, createdBy: '管理员', createdAt: '2025-01-21', usageCount: 31 },
+  { id: '1', name: '租赁费及物业管理费', code: 'RENT_PROPERTY', description: '场地租赁及物业管理相关费用', sortOrder: 10, isActive: true, createdBy: '管理员', createdAt: '2025-01-15', usageCount: 45 },
+  { id: '2', name: '咨询服务费', code: 'CONSULTING', description: '咨询顾问服务费用', sortOrder: 20, isActive: true, createdBy: '管理员', createdAt: '2025-01-15', usageCount: 12 },
+  { id: '3', name: '主播颜值管理支出', code: 'ANCHOR_APPEARANCE', description: '主播形象管理、美容美发等费用', sortOrder: 30, isActive: true, createdBy: '张三', createdAt: '2025-01-16', usageCount: 38 },
+  { id: '4', name: '主播所穿服饰饰品', code: 'ANCHOR_CLOTHING', description: '主播直播用服装饰品采购', sortOrder: 40, isActive: true, createdBy: '张三', createdAt: '2025-01-16', usageCount: 56 },
+  { id: '5', name: '主播间装修支出', code: 'STUDIO_DECORATION', description: '直播间装修装饰费用', sortOrder: 50, isActive: true, createdBy: '李四', createdAt: '2025-01-17', usageCount: 23 },
+  { id: '6', name: '主播技能提升', code: 'ANCHOR_TRAINING', description: '主播培训、技能提升费用', sortOrder: 60, isActive: true, createdBy: '李四', createdAt: '2025-01-17', usageCount: 19 },
+  { id: '7', name: '直播必须硬件设备', code: 'LIVE_HARDWARE', description: '直播硬件设备采购及维护', sortOrder: 70, isActive: true, createdBy: '王五', createdAt: '2025-01-18', usageCount: 42 },
+  { id: '8', name: '直播办公家具用品', code: 'OFFICE_FURNITURE', description: '直播办公家具及用品采购', sortOrder: 80, isActive: true, createdBy: '王五', createdAt: '2025-01-18', usageCount: 28 },
+  { id: '9', name: '直播办公场地支出', code: 'OFFICE_SPACE', description: '直播办公场地相关支出', sortOrder: 90, isActive: true, createdBy: '赵六', createdAt: '2025-01-19', usageCount: 31 },
+  { id: '10', name: '业务招待费', code: 'ENTERTAINMENT', description: '业务接待相关费用', sortOrder: 100, isActive: true, createdBy: '赵六', createdAt: '2025-01-19', usageCount: 15 },
+  { id: '11', name: '业务宣传费', code: 'PROMOTION', description: '业务推广宣传费用', sortOrder: 110, isActive: true, createdBy: '管理员', createdAt: '2025-01-20', usageCount: 67 },
+  { id: '12', name: '投流支出', code: 'AD_TRAFFIC', description: '广告投放流量购买支出', sortOrder: 120, isActive: true, createdBy: '管理员', createdAt: '2025-01-20', usageCount: 89 },
+  { id: '13', name: '其他业务成本', code: 'OTHER_COST', description: '其他业务相关成本支出', sortOrder: 130, isActive: true, createdBy: '张三', createdAt: '2025-01-21', usageCount: 34 },
+  { id: '14', name: '萌宠主播相关支出', code: 'PET_ANCHOR', description: '萌宠类主播宠物及相关支出', sortOrder: 140, isActive: true, createdBy: '李四', createdAt: '2025-01-21', usageCount: 22 },
+  { id: '15', name: '美食探店相关支出', code: 'FOOD_EXPLORE', description: '美食探店类直播相关支出', sortOrder: 150, isActive: true, createdBy: '王五', createdAt: '2025-01-22', usageCount: 41 },
+  { id: '16', name: '差旅费', code: 'TRAVEL', description: '出差交通住宿费用', sortOrder: 160, isActive: true, createdBy: '赵六', createdAt: '2025-01-22', usageCount: 18 },
+  { id: '17', name: '办公费', code: 'OFFICE', description: '日常办公用品及费用', sortOrder: 170, isActive: true, createdBy: '管理员', createdAt: '2025-01-23', usageCount: 25 },
 ]
 
 const ExpenseCategoryPage = () => {
