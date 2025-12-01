@@ -25,6 +25,9 @@ import ExpenseCategoryPage from './pages/ExpenseCategoryPage';
 import ExpenseCategoryFormPage from './pages/ExpenseCategoryFormPage';
 import ExpenseMappingPage from './pages/ExpenseMappingPage';
 import ExpenseMappingFormPage from './pages/ExpenseMappingFormPage';
+import TaxRegulationPage from './pages/TaxRegulationPage';
+import TaxRegulationFormPage from './pages/TaxRegulationFormPage';
+import TaxRegulationDetailPage from './pages/TaxRegulationDetailPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -61,6 +64,10 @@ function App() {
           <Route path="expense-mapping" element={<ExpenseMappingPage />} />
           <Route path="expense-mapping/new" element={<ExpenseMappingFormPage />} />
           <Route path="expense-mapping/edit/:id" element={<ExpenseMappingFormPage />} />
+          <Route path="tax-regulations" element={<TaxRegulationPage />} />
+          <Route path="tax-regulations/new" element={<TaxRegulationFormPage />} />
+          <Route path="tax-regulations/edit/:id" element={<TaxRegulationFormPage />} />
+          <Route path="tax-regulations/detail/:id" element={<TaxRegulationDetailPage />} />
           <Route path="users" element={<Navigate to="/users/accounts" replace />} />
           <Route path="users/accounts" element={<UserAccountPage />} />
           <Route path="users/accounts/new" element={<UserAccountFormPage />} />
