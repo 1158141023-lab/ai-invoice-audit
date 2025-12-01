@@ -152,6 +152,13 @@ const ExpenseMappingPage = () => {
   useEffect(() => {
     initMappings(initialMockExpenseMappings)
   }, [initMappings])
+
+  // 截断备注文本，最多显示10个字符
+  const truncateRemark = (text: string, maxLength: number = 10) => {
+    if (!text) return ''
+    if (text.length <= maxLength) return text
+    return text.substring(0, maxLength) + '...'
+  }
   
   // 搜索过滤
   const filteredMappings = allMappings.filter(mapping => 
@@ -265,8 +272,11 @@ const ExpenseMappingPage = () => {
                   <div className="text-sm text-gray-700">{mapping.industry}</div>
                 </TableCell>
                 <TableCell>
-                  <div className="text-sm text-gray-600 max-w-xs truncate" title={mapping.remark}>
-                    {mapping.remark}
+                  <div 
+                    className="text-sm text-gray-600 cursor-help" 
+                    title={mapping.remark}
+                  >
+                    {truncateRemark(mapping.remark)}
                   </div>
                 </TableCell>
                 <TableCell>
