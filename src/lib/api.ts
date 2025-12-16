@@ -115,4 +115,60 @@ export const api = {
     getStatistics: () =>
       request<any>('/risk-enterprises/statistics'),
   },
+
+  // 审核规则相关
+  auditRules: {
+    list: () => request<{ success: boolean; data: any[] }>('/audit-rules'),
+    get: (id: string) => request<{ success: boolean; data: any }>(`/audit-rules/${id}`),
+    create: (data: any) => request<{ success: boolean; data: any }>('/audit-rules', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    }),
+    update: (id: string, data: any) => request<{ success: boolean; message: string }>(`/audit-rules/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    }),
+    delete: (id: string) => request<{ success: boolean; message: string }>(`/audit-rules/${id}`, {
+      method: 'DELETE'
+    })
+  },
+
+  expenseCategories: {
+    list: () => request<{ success: boolean; data: any[] }>('/expense-categories'),
+    active: () => request<{ success: boolean; data: any[] }>('/expense-categories/active'),
+    get: (id: string) => request<{ success: boolean; data: any }>(`/expense-categories/${id}`),
+    create: (data: any) => request<{ success: boolean; data: any }>('/expense-categories', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    }),
+    update: (id: string, data: any) => request<{ success: boolean; message: string }>(`/expense-categories/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    }),
+    delete: (id: string) => request<{ success: boolean; message: string }>(`/expense-categories/${id}`, {
+      method: 'DELETE'
+    })
+  },
+
+  // 规则分类相关
+  ruleCategories: {
+    list: (params?: any) => {
+      const query = new URLSearchParams(params).toString();
+      return request<any>(`/rule-categories${query ? `?${query}` : ''}`);
+    },
+    getById: (id: string) =>
+      request<any>(`/rule-categories/${id}`),
+    create: (data: any) =>
+      request<any>('/rule-categories', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    update: (id: string, data: any) =>
+      request<any>(`/rule-categories/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
+    delete: (id: string) =>
+      request<any>(`/rule-categories/${id}`, { method: 'DELETE' }),
+  },
 };

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>更新规则适用费用类型</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 1000px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 32px;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+    .info-box {
+      background: #e0f2fe;
+      border: 2px solid #0ea5e9;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .expense-list {
+      background: #f0f9ff;
+      border: 2px solid #3b82f6;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .expense-item {
+      padding: 8px 12px;
+      margin: 6px 0;
+      background: white;
+      border-radius: 6px;
+      border-left: 4px solid #10b981;
+      display: flex;
+      align-items: center;
+    }
+    .expense-item::before {
+      content: '✓';
+      color: #10b981;
+      font-weight: bold;
+      margin-right: 10px;
+      font-size: 18px;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 10px 10px 10px 0;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    button.secondary {
+      background: #64748b;
+      box-shadow: 0 4px 12px rgba(100, 116, 139, 0.4);
+    }
+    .status {
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 8px;
+      display: none;
+      animation: slideIn 0.3s ease-out;
+    }
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #10b981;
+      display: block;
+    }
+    .status.info {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 2px solid #3b82f6;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>✅ 更新规则适用费用类型</h1>
+    <p class="subtitle">将10条基础合规类规则的适用费用类型设置为全部勾选</p>
+    
+    <div class="info-box">
+      <strong>📋 操作说明：</strong><br>
+      将规则编号 001-010 的适用费用类型设置为以下全部14种费用类型
+    </div>
+    
+    <div class="expense-list">
+      <h3 style="margin-top: 0; color: #1e40af;">全部费用类型（14种）：</h3>
+      <div class="expense-item">租赁费及物业管理费</div>
+      <div class="expense-item">办公费</div>
+      <div class="expense-item">差旅费</div>
+      <div class="expense-item">业务招待费</div>
+      <div class="expense-item">业务宣传费</div>
+      <div class="expense-item">咨询服务费</div>
+      <div class="expense-item">投流支出</div>
+      <div class="expense-item">直播必须硬件设备</div>
+      <div class="expense-item">主播所穿服饰饰品</div>
+      <div class="expense-item">主播颜值管理支出</div>
+      <div class="expense-item">主播间装修支出</div>
+      <div class="expense-item">主播技能提升</div>
+      <div class="expense-item">萌宠主播相关支出</div>
+      <div class="expense-item">美食探店相关支出</div>
+    </div>
+    
+    <div id="status" class="status"></div>
+    
+    <button onclick="updateRules()">
+      🔄 更新适用费用类型
+    </button>
+    <button onclick="checkCurrent()" class="secondary">
+      🔍 查看当前规则
+    </button>
+  </div>
+
+  <script>
+    // 全部14种费用类型
+    const allExpenseCategories = [
+      '租赁费及物业管理费',
+      '办公费',
+      '差旅费',
+      '业务招待费',
+      '业务宣传费',
+      '咨询服务费',
+      '投流支出',
+      '直播必须硬件设备',
+      '主播所穿服饰饰品',
+      '主播颜值管理支出',
+      '主播间装修支出',
+      '主播技能提升',
+      '萌宠主播相关支出',
+      '美食探店相关支出'
+    ];
+
+    function showStatus(message, type = 'info') {
+      const status = document.getElementById('status');
+      status.innerHTML = message;
+      status.className = `status ${type}`;
+    }
+
+    function checkCurrent() {
+      const stored = localStorage.getItem('audit_rules');
+      if (stored) {
+        const rules = JSON.parse(stored);
+        const basicRules = rules.filter(r => r.category === '基础合规类规则');
+        
+        if (basicRules.length === 0) {
+          showStatus('⚠️ 未找到基础合规类规则', 'info');
+          return;
+        }
+        
+        let message = `📊 当前基础合规类规则: ${basicRules.length} 条<br><br>`;
+        basicRules.forEach(rule => {
+          const expenseCount = rule.expenseCategories ? rule.expenseCategories.length : 0;
+          message += `${rule.ruleNumber} - ${rule.name}<br>`;
+          message += `　适用费用类型: ${expenseCount} 个<br>`;
+        });
+        
+        showStatus(message, 'info');
+      } else {
+        showStatus('📭 当前没有审核规则数据', 'info');
+      }
+    }
+
+    function updateRules() {
+      try {
+        const stored = localStorage.getItem('audit_rules');
+        
+        if (!stored) {
+          showStatus('❌ 未找到审核规则数据！<br>请先添加规则数据。', 'info');
+          return;
+        }
+        
+        const rules = JSON.parse(stored);
+        let updatedCount = 0;
+        
+        // 更新规则编号001-010的适用费用类型
+        const updatedRules = rules.map(rule => {
+          // 检查是否是001-010的规则
+          const ruleNum = parseInt(rule.ruleNumber);
+          if (ruleNum >= 1 && ruleNum <= 10) {
+            updatedCount++;
+            return {
+              ...rule,
+              expenseCategories: [...allExpenseCategories],  // 设置为全部费用类型
+              updatedAt: new Date().toISOString().slice(0, 10)
+            };
+          }
+          return rule;
+        });
+        
+        if (updatedCount === 0) {
+          showStatus('⚠️ 未找到编号001-010的规则！<br>请先添加基础合规类规则。', 'info');
+          return;
+        }
+        
+        // 保存更新后的规则
+        localStorage.setItem('audit_rules', JSON.stringify(updatedRules));
+        
+        let message = `🎉 成功更新 ${updatedCount} 条规则！<br><br>`;
+        message += '<strong>已更新的规则：</strong><br>';
+        updatedRules
+          .filter(r => parseInt(r.ruleNumber) >= 1 && parseInt(r.ruleNumber) <= 10)
+          .forEach(rule => {
+            message += `${rule.ruleNumber} - ${rule.name}<br>`;
+          });
+        message += '<br><strong>✅ 适用费用类型：</strong>全部14种费用类型<br>';
+        message += '- 租赁费及物业管理费<br>';
+        message += '- 办公费<br>';
+        message += '- 差旅费<br>';
+        message += '- 业务招待费<br>';
+        message += '- 业务宣传费<br>';
+        message += '- 咨询服务费<br>';
+        message += '- 投流支出<br>';
+        message += '- 直播必须硬件设备<br>';
+        message += '- 主播所穿服饰饰品<br>';
+        message += '- 主播颜值管理支出<br>';
+        message += '- 主播间装修支出<br>';
+        message += '- 主播技能提升<br>';
+        message += '- 萌宠主播相关支出<br>';
+        message += '- 美食探店相关支出<br>';
+        message += '<br>📱 现在可以关闭此页面，在应用中查看更新后的规则';
+        
+        showStatus(message, 'success');
+        
+        setTimeout(() => {
+          if (confirm('是否立即跳转到审核规则配置页面？')) {
+            window.location.href = 'http://localhost:3003/rules';
+          }
+        }, 2000);
+        
+      } catch (error) {
+        showStatus('❌ 更新失败: ' + error.message, 'info');
+      }
+    }
+
+    // 页面加载时检查当前状态
+    window.onload = function() {
+      checkCurrent();
+    };
+  </script>
+</body>
+</html>

@@ -1,9 +1,42 @@
+import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
-import { BarChart3, TrendingUp, PieChart as PieChartIcon } from 'lucide-react'
-import { mockStatistics } from '@/data/mockData'
+import { BarChart3, TrendingUp, PieChart as PieChartIcon, AlertTriangle } from 'lucide-react'
+import { api } from '@/lib/api'
+import type { StatisticsData } from '@/types'
 
 const StatisticsPage = () => {
-  const stats = mockStatistics
+  const [stats, setStats] = useState<StatisticsData>({
+    totalInvoices: 0,
+    pendingReview: 0,
+    approved: 0,
+    rejected: 0,
+    exception: 0,
+    approvalRate: 0,
+    todayUploaded: 0,
+    todayReviewed: 0,
+    aiVsManualInconsistent: 0,
+    inconsistentRate: 0
+  })
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadStatistics()
+  }, [])
+
+  const loadStatistics = async () => {
+    try {
+      console.log('📊 正在加载统计数据...')
+      const response = await api.statistics.getOverview()
+      if (response.success && response.data) {
+        setStats(response.data)
+        console.log('✅ 统计数据加载成功:', response.data)
+      }
+    } catch (error) {
+      console.error('❌ 加载统计数据失败:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="p-6 space-y-6">
@@ -12,7 +45,7 @@ const StatisticsPage = () => {
         <p className="text-gray-600 mt-1">查看发票审核数据统计和分析</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <Card>
           <CardContent className="p-6">
             <div className="text-sm text-gray-600 mb-2">发票总量</div>
@@ -26,18 +59,30 @@ const StatisticsPage = () => {
 
         <Card>
           <CardContent className="p-6">
-            <div className="text-sm text-gray-600 mb-2">审核通过率</div>
-            <div className="text-3xl font-bold text-green-600">{stats.approvalRate}%</div>
-            <div className="text-sm text-gray-600 mt-2">共 {stats.approved} 张通过</div>
+            <div className="text-sm text-gray-600 mb-2">审核通过</div>
+            <div className="text-3xl font-bold text-green-600">{stats.approved}</div>
+            <div className="text-sm text-gray-600 mt-2">
+              通过率 {stats.approvalRate}%
+            </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-6">
-            <div className="text-sm text-gray-600 mb-2">异常发票</div>
-            <div className="text-3xl font-bold text-orange-600">{stats.exception}</div>
+            <div className="text-sm text-gray-600 mb-2">待补充发票</div>
+            <div className="text-3xl font-bold text-yellow-600">{stats.exception || 0}</div>
             <div className="text-sm text-gray-600 mt-2">
-              异常率 {((stats.exception / stats.totalInvoices) * 100).toFixed(2)}%
+              占比 {stats.totalInvoices > 0 ? ((stats.exception / stats.totalInvoices) * 100).toFixed(2) : 0}%
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="text-sm text-gray-600 mb-2">已拒绝发票</div>
+            <div className="text-3xl font-bold text-red-600">{stats.rejected}</div>
+            <div className="text-sm text-gray-600 mt-2">
+              占比 {stats.totalInvoices > 0 ? ((stats.rejected / stats.totalInvoices) * 100).toFixed(2) : 0}%
             </div>
           </CardContent>
         </Card>
@@ -47,6 +92,19 @@ const StatisticsPage = () => {
             <div className="text-sm text-gray-600 mb-2">今日审核量</div>
             <div className="text-3xl font-bold text-primary">{stats.todayReviewed}</div>
             <div className="text-sm text-gray-600 mt-2">待审核 {stats.pendingReview}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="text-sm text-gray-600 mb-2 flex items-center gap-1">
+              <AlertTriangle size={14} className="text-orange-500" />
+              AI与人工不一致
+            </div>
+            <div className="text-3xl font-bold text-orange-600">{stats.aiVsManualInconsistent || 0}</div>
+            <div className="text-sm text-gray-600 mt-2">
+              不一致率 {stats.inconsistentRate?.toFixed(2) || 0}%
+            </div>
           </CardContent>
         </Card>
       </div>

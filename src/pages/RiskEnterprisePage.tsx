@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Plus, Download, Filter, AlertTriangle, Eye, FileWarning } from 'lucide-react';
+import { Search, Plus, Download, Filter, AlertTriangle, Eye, FileWarning, Power, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
@@ -81,13 +81,52 @@ const RiskEnterprisePage: React.FC = () => {
     );
   };
 
-  const getRiskLevelBadge = (level: string, score: number) => {
+  const getRiskLevelBadge = (level: string) => {
     const variant = level === '高风险' ? 'destructive' : level === '中风险' ? 'warning' : 'success';
     return (
       <Badge variant={variant}>
-        {level} ({score}分)
+        {level}
       </Badge>
     );
+  };
+
+  // 切换启用/禁用状态
+  const handleToggleEnabled = async (enterpriseId: string, currentStatus: boolean) => {
+    try {
+      await api.riskEnterprises.update(enterpriseId, {
+        is_enabled: !currentStatus
+      });
+      // 刷新列表
+      loadData();
+    } catch (error) {
+      console.error('切换状态失败:', error);
+      alert('切换状态失败，请重试');
+    }
+  };
+
+  // 删除风险企业
+  const handleDelete = async (enterpriseId: string, enterpriseName: string) => {
+    const confirmed = window.confirm(
+      `⚠️ 警告：删除风险企业\n\n` +
+      `企业名称：${enterpriseName}\n\n` +
+      `该企业存在被审核拦截的记录；删除会导致统计看板的数据缺失。\n\n` +
+      `请再三确认是否一定要从系统中删除？\n\n` +
+      `此操作不可恢复！`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await api.riskEnterprises.delete(enterpriseId);
+      alert('删除成功');
+      // 刷新列表
+      loadData();
+    } catch (error) {
+      console.error('删除失败:', error);
+      alert('删除失败，请重试');
+    }
   };
 
 
@@ -97,7 +136,7 @@ const RiskEnterprisePage: React.FC = () => {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">风险企业名单管理</h1>
-          <p className="text-gray-500 mt-1">管理黑名单、灰名单、白名单和观察名单企业</p>
+          <p className="text-gray-500 mt-1">管理黑名单、灰名单和观察名单企业</p>
         </div>
         <div className="flex gap-3">
           <Button variant="outline">
@@ -212,14 +251,16 @@ const RiskEnterprisePage: React.FC = () => {
                 <TableHead>企业名称</TableHead>
                 <TableHead>名单类型</TableHead>
                 <TableHead>风险等级</TableHead>
+                <TableHead>经营状态</TableHead>
                 <TableHead>命中次数</TableHead>
+                <TableHead>生效状态</TableHead>
                 <TableHead>添加时间</TableHead>
                 <TableHead>操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {enterprises.map((enterprise) => (
-              <TableRow key={enterprise.enterprise_id}>
+              <TableRow key={enterprise.id}>
                 <TableCell>
                   <div>
                     <div className="font-medium text-gray-900">{enterprise.enterprise_name}</div>
@@ -227,15 +268,37 @@ const RiskEnterprisePage: React.FC = () => {
                   </div>
                 </TableCell>
                 <TableCell>{getListTypeBadge(enterprise.list_type)}</TableCell>
-                <TableCell>{getRiskLevelBadge(enterprise.risk_level, enterprise.risk_score)}</TableCell>
+                <TableCell>{getRiskLevelBadge(enterprise.risk_level)}</TableCell>
+                <TableCell>
+                  <span className="text-sm text-gray-700">
+                    {enterprise.business_status || '-'}
+                  </span>
+                </TableCell>
                 <TableCell>
                   <div className="text-center">
-                    <div className="font-medium">{enterprise.hit_count}次</div>
-                    <div className="text-xs text-gray-500">拒绝{enterprise.rejection_count}次</div>
+                    <div className="font-medium">{enterprise.hit_count || 0}次</div>
+                    <div className="text-xs text-gray-500">拒绝{enterprise.rejection_count || 0}次</div>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <span className="text-sm text-gray-600">{enterprise.added_at}</span>
+                  <button
+                    onClick={() => handleToggleEnabled(enterprise.enterprise_id, enterprise.is_enabled)}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 ${
+                      enterprise.is_enabled ? 'bg-green-500' : 'bg-gray-300'
+                    }`}
+                    title={enterprise.is_enabled ? '点击禁用' : '点击启用'}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        enterprise.is_enabled ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </TableCell>
+                <TableCell>
+                  <span className="text-sm text-gray-600">
+                    {enterprise.added_at ? new Date(enterprise.added_at).toLocaleDateString('zh-CN') : '-'}
+                  </span>
                 </TableCell>
                 <TableCell>
                   <div className="flex gap-2">
@@ -256,9 +319,10 @@ const RiskEnterprisePage: React.FC = () => {
                     <Button 
                       variant="ghost" 
                       size="sm"
-                      onClick={() => navigate(`/risk-enterprises/logs/${enterprise.enterprise_id}`)}
+                      onClick={() => handleDelete(enterprise.enterprise_id, enterprise.enterprise_name)}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
                     >
-                      日志
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </TableCell>

@@ -34,27 +34,34 @@ const RuleCategoryFormPage: React.FC = () => {
   const loadCategoryData = async () => {
     try {
       setLoading(true);
-      // TODO: 从API加载分类数据
-      // const data = await api.ruleCategories.getById(id);
-      // setFormData({
-      //   name: data.name,
-      //   description: data.description,
-      //   sortOrder: data.sort_order,
-      //   isActive: data.is_active,
-      // });
+      // 从 localStorage 加载数据
+      const storedData = localStorage.getItem('ruleCategories')
+      console.log('📦 从 localStorage 加载数据:', storedData ? '有数据' : '无数据')
       
-      // 模拟数据
-      setTimeout(() => {
-        setFormData({
-          name: '金额验证类',
-          description: '用于验证发票金额相关的规则分类',
-          sortOrder: 10,
-          isActive: true,
-          createdBy: '张三',
-          createdAt: '2025-01-15 10:30:00',
-        });
-        setLoading(false);
-      }, 500);
+      if (storedData) {
+        const categories = JSON.parse(storedData)
+        console.log('📋 所有分类:', categories)
+        console.log('🔍 查找ID:', id)
+        
+        const category = categories.find((c: any) => c.id === id)
+        console.log('✅ 找到的分类:', category)
+        
+        if (category) {
+          setFormData({
+            name: category.name,
+            description: category.description,
+            sortOrder: category.sortOrder,
+            isActive: category.isActive,
+            createdBy: category.createdBy,
+            createdAt: category.createdAt,
+          })
+        } else {
+          setError('未找到该分类数据')
+        }
+      } else {
+        setError('本地存储中没有数据，请先访问规则分类列表页')
+      }
+      setLoading(false);
     } catch (error) {
       console.error('加载分类数据失败:', error);
       setError('加载分类数据失败');
@@ -80,10 +87,6 @@ const RuleCategoryFormPage: React.FC = () => {
       setError('请输入分类描述');
       return false;
     }
-    if (formData.sortOrder < 0) {
-      setError('排序值不能为负数');
-      return false;
-    }
     return true;
   };
 
@@ -99,27 +102,45 @@ const RuleCategoryFormPage: React.FC = () => {
     try {
       setLoading(true);
 
-      const submitData = {
-        name: formData.name.trim(),
-        description: formData.description.trim(),
-        sort_order: formData.sortOrder,
-        is_active: formData.isActive,
-      };
+      // 获取已存在的分类数据
+      const storedData = localStorage.getItem('ruleCategories')
+      let categories = storedData ? JSON.parse(storedData) : []
 
       if (isEditMode && id) {
-        // TODO: 更新分类 API
-        // await api.ruleCategories.update(id, submitData);
-        console.log('更新分类:', submitData);
+        // 更新分类
+        categories = categories.map((c: any) => 
+          c.id === id ? {
+            ...c,
+            name: formData.name.trim(),
+            description: formData.description.trim(),
+            sortOrder: formData.sortOrder,
+            isActive: formData.isActive,
+          } : c
+        )
+        console.log('更新分类:', formData);
       } else {
-        // TODO: 创建分类 API
-        // await api.ruleCategories.create(submitData);
-        console.log('创建分类:', submitData);
+        // 创建新分类
+        const newCategory = {
+          id: Date.now().toString(),
+          name: formData.name.trim(),
+          description: formData.description.trim(),
+          sortOrder: categories.length * 10 + 10,
+          ruleCount: 0,
+          isActive: formData.isActive,
+          createdBy: '管理员',
+          createdAt: new Date().toISOString().split('T')[0],
+        }
+        categories.push(newCategory)
+        console.log('创建分类:', newCategory);
       }
 
-      // 模拟API调用
+      // 保存到 localStorage
+      localStorage.setItem('ruleCategories', JSON.stringify(categories))
+
+      // 跳转回列表页
       setTimeout(() => {
         navigate('/rule-categories');
-      }, 500);
+      }, 300);
     } catch (error: any) {
       console.error('保存失败:', error);
       setError(error.message || '保存失败，请重试');
@@ -244,44 +265,6 @@ const RuleCategoryFormPage: React.FC = () => {
           <Card className="p-6">
             <h2 className="text-lg font-semibold mb-4">显示设置</h2>
             <div className="space-y-6">
-              {/* 排序 */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  排序值
-                  <span className="text-gray-500 text-xs ml-2">（数值越小越靠前）</span>
-                </label>
-                <Input
-                  type="number"
-                  min="0"
-                  max="999"
-                  value={formData.sortOrder}
-                  onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })}
-                />
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1">
-                    <div className="flex justify-between text-xs text-gray-600 mb-1">
-                      <span>最前</span>
-                      <span>居中</span>
-                      <span>最后</span>
-                    </div>
-                    <div className="bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 h-2 rounded-full relative">
-                      <div
-                        className="absolute w-4 h-4 bg-white border-2 border-gray-700 rounded-full -top-1 transform -translate-x-1/2"
-                        style={{
-                          left: `${Math.min((formData.sortOrder / 100) * 100, 100)}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                  <span className="text-sm font-medium text-gray-700 w-12 text-right">
-                    {formData.sortOrder}
-                  </span>
-                </div>
-                <p className="text-xs text-gray-500 mt-2">
-                  💡 建议：基础验证(0-10)、金额验证(10-20)、业务规则(20-30)等
-                </p>
-              </div>
-
               {/* 状态 */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">
@@ -331,19 +314,12 @@ const RuleCategoryFormPage: React.FC = () => {
               <div className="flex items-start gap-2">
                 <span className="font-medium text-blue-600 flex-shrink-0">2️⃣</span>
                 <p>
-                  <span className="font-medium">排序值：</span>
-                  用于控制分类在列表中的显示顺序，数值越小越靠前
-                </p>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="font-medium text-blue-600 flex-shrink-0">3️⃣</span>
-                <p>
                   <span className="font-medium">状态管理：</span>
                   禁用的分类不会在规则配置时显示，但不影响已关联的规则
                 </p>
               </div>
               <div className="flex items-start gap-2">
-                <span className="font-medium text-blue-600 flex-shrink-0">4️⃣</span>
+                <span className="font-medium text-blue-600 flex-shrink-0">3️⃣</span>
                 <p>
                   <span className="font-medium">删除限制：</span>
                   如果分类下有关联规则，需要先删除或转移规则才能删除分类

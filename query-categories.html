@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>查询规则分类配置</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 1000px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 32px;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+    .info-box {
+      background: #f0f9ff;
+      border: 2px solid #3b82f6;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .info-box h3 {
+      margin: 0 0 10px 0;
+      color: #1e40af;
+    }
+    .empty-state {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+      text-align: center;
+    }
+    .empty-state h3 {
+      color: #92400e;
+      margin: 0 0 10px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    th {
+      background: #3b82f6;
+      color: white;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    tr:hover {
+      background: #f9fafb;
+    }
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-active {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .status-inactive {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 10px 10px 10px 0;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    button.secondary {
+      background: #64748b;
+      box-shadow: 0 4px 12px rgba(100, 116, 139, 0.4);
+    }
+    button.danger {
+      background: #ef4444;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+    .json-view {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 20px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      overflow-x: auto;
+      margin: 20px 0;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .highlight {
+      background: #fef3c7;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔍 查询规则分类配置</h1>
+    <p class="subtitle">查看当前系统中保存的规则分类数据</p>
+    
+    <div id="result"></div>
+    
+    <div style="margin-top: 30px;">
+      <button onclick="queryData()">
+        🔄 刷新查询
+      </button>
+      <button onclick="showJSON()" class="secondary">
+        📄 查看JSON
+      </button>
+      <button onclick="exportData()" class="secondary">
+        💾 导出数据
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function queryData() {
+      const stored = localStorage.getItem('ruleCategories');
+      const resultDiv = document.getElementById('result');
+      
+      if (!stored) {
+        resultDiv.innerHTML = `
+          <div class="empty-state">
+            <h3>📭 暂无数据</h3>
+            <p>当前系统中没有规则分类配置数据</p>
+            <p style="margin-top: 10px; color: #92400e;">请在"规则分类配置"页面中添加分类</p>
+          </div>
+        `;
+        return;
+      }
+      
+      try {
+        const categories = JSON.parse(stored);
+        
+        if (categories.length === 0) {
+          resultDiv.innerHTML = `
+            <div class="empty-state">
+              <h3>📭 数据为空</h3>
+              <p>规则分类配置数据存在但为空数组</p>
+            </div>
+          `;
+          return;
+        }
+        
+        // 按 sortOrder 排序
+        const sortedCategories = [...categories].sort((a, b) => a.sortOrder - b.sortOrder);
+        
+        let html = `
+          <div class="info-box">
+            <h3>📊 数据统计</h3>
+            <p>共有 <strong>${categories.length}</strong> 个规则分类</p>
+            <p>启用: <strong>${categories.filter(c => c.isActive).length}</strong> 个</p>
+            <p>禁用: <strong>${categories.filter(c => !c.isActive).length}</strong> 个</p>
+          </div>
+          
+          <table>
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>ID</th>
+                <th>分类名称</th>
+                <th>描述</th>
+                <th>排序</th>
+                <th>规则数</th>
+                <th>状态</th>
+                <th>创建人</th>
+                <th>创建时间</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+        
+        sortedCategories.forEach((cat, index) => {
+          const isHighlight = cat.name === '基础合规类';
+          html += `
+            <tr ${isHighlight ? 'class="highlight"' : ''}>
+              <td>${index + 1}</td>
+              <td><code>${cat.id}</code></td>
+              <td><strong>${cat.name}</strong>${isHighlight ? ' ⭐' : ''}</td>
+              <td>${cat.description || '-'}</td>
+              <td>${cat.sortOrder}</td>
+              <td>${cat.ruleCount || 0}</td>
+              <td>
+                <span class="status-badge ${cat.isActive ? 'status-active' : 'status-inactive'}">
+                  ${cat.isActive ? '启用' : '禁用'}
+                </span>
+              </td>
+              <td>${cat.createdBy || '-'}</td>
+              <td>${cat.createdAt || '-'}</td>
+            </tr>
+          `;
+        });
+        
+        html += `
+            </tbody>
+          </table>
+        `;
+        
+        resultDiv.innerHTML = html;
+        
+      } catch (error) {
+        resultDiv.innerHTML = `
+          <div class="empty-state">
+            <h3>❌ 数据解析失败</h3>
+            <p>错误信息: ${error.message}</p>
+            <p style="margin-top: 10px; color: #92400e;">localStorage 中的数据可能已损坏</p>
+          </div>
+        `;
+      }
+    }
+    
+    function showJSON() {
+      const stored = localStorage.getItem('ruleCategories');
+      const resultDiv = document.getElementById('result');
+      
+      if (!stored) {
+        alert('暂无数据');
+        return;
+      }
+      
+      try {
+        const categories = JSON.parse(stored);
+        const formatted = JSON.stringify(categories, null, 2);
+        
+        resultDiv.innerHTML = `
+          <div class="info-box">
+            <h3>📄 JSON 数据</h3>
+            <p>共 ${categories.length} 条数据</p>
+          </div>
+          <div class="json-view">${escapeHtml(formatted)}</div>
+          <button onclick="queryData()">返回表格视图</button>
+        `;
+      } catch (error) {
+        alert('JSON解析失败: ' + error.message);
+      }
+    }
+    
+    function exportData() {
+      const stored = localStorage.getItem('ruleCategories');
+      
+      if (!stored) {
+        alert('暂无数据可导出');
+        return;
+      }
+      
+      try {
+        const categories = JSON.parse(stored);
+        const formatted = JSON.stringify(categories, null, 2);
+        
+        const blob = new Blob([formatted], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `规则分类配置_${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        alert('✅ 数据已导出到下载文件夹');
+      } catch (error) {
+        alert('❌ 导出失败: ' + error.message);
+      }
+    }
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    // 页面加载时自动查询
+    window.onload = function() {
+      queryData();
+    };
+  </script>
+</body>
+</html>

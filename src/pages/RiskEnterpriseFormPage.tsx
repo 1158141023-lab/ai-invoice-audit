@@ -52,7 +52,25 @@ const RiskEnterpriseFormPage: React.FC = () => {
   ];
 
   // 经营状态选项
-  const businessStatuses = ['在业', '注销', '吊销', '异常'];
+  const businessStatuses = [
+    '在业',
+    '存续',
+    '开业',
+    '注销',
+    '吊销',
+    '吊销未注销',
+    '清算',
+    '停业',
+    '迁出',
+    '迁入',
+    '异常',
+    '经营异常',
+    '列入经营异常名录',
+    '列入严重违法失信名单',
+    '注销（未注销）',
+    '撤销',
+    '其他'
+  ];
 
   // 影响范围选项
   const impactScopes = ['全国', '北京市', '上海市', '广东省', '特定工作室'];
@@ -166,16 +184,70 @@ const RiskEnterpriseFormPage: React.FC = () => {
     try {
       setSubmitting(true);
 
+      // 转换为后端期望的格式（下划线命名）
+      // 空字符串转为 null，避免后端验证失败
+      const toNullIfEmpty = (value: string) => value.trim() || null;
+      
+      const apiData = {
+        enterprise_name: formData.enterpriseName.trim(),
+        unified_credit_code: formData.unifiedCreditCode.trim(),
+        taxpayer_id: formData.taxpayerId.trim() || formData.unifiedCreditCode.trim(), // 默认使用信用代码
+        list_type: formData.listType,
+        list_type_code: formData.listTypeCode,
+        risk_level: formData.riskLevel,
+        legal_representative: toNullIfEmpty(formData.legalRepresentative),
+        registered_capital: toNullIfEmpty(formData.registeredCapital),
+        establishment_date: toNullIfEmpty(formData.establishmentDate),
+        business_status: formData.businessStatus,
+        industry_category: toNullIfEmpty(formData.industryCategory),
+        registered_address: toNullIfEmpty(formData.registeredAddress),
+        contact_phone: toNullIfEmpty(formData.contactPhone),
+        risk_description: formData.riskDescription.trim(),
+        risk_points: formData.riskPoints,
+        impact_scope: formData.impactScope,
+        data_source: formData.dataSource,
+        operation_reason: formData.operationReason.trim(),
+        effective_date: formData.effectiveDate,
+        expire_date: toNullIfEmpty(formData.expireDate),
+      };
+
+      console.log('📤 提交数据:', apiData);
+
       if (isEditMode && id) {
-        await api.riskEnterprises.update(id, formData);
+        await api.riskEnterprises.update(id, apiData);
       } else {
-        await api.riskEnterprises.create(formData);
+        await api.riskEnterprises.create(apiData);
       }
 
+      console.log('✅ 保存成功');
+      // 显示成功提示
+      alert(`${isEditMode ? '修改' : '添加'}成功！`);
       navigate('/risk-enterprises');
     } catch (error: any) {
-      console.error('保存失败:', error);
-      setError(error.message || '保存失败，请重试');
+      console.error('❌ 保存失败:', error);
+      
+      // 提取详细错误信息
+      let errorMessage = '保存失败，请重试';
+      if (error.message) {
+        if (error.message.includes('duplicate') || error.message.includes('已存在')) {
+          errorMessage = '该企业已存在，请检查统一社会信用代码';
+        } else if (error.message.includes('required') || error.message.includes('必填')) {
+          errorMessage = '请填写所有必填字段';
+        } else if (error.message.includes('invalid') || error.message.includes('无效')) {
+          errorMessage = '数据格式不正确，请检查输入';
+        } else if (error.message.includes('network') || error.message.includes('网络')) {
+          errorMessage = '网络连接失败，请检查网络';
+        } else if (error.message.includes('401') || error.message.includes('403')) {
+          errorMessage = '登录已过期，请重新登录';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
+      setError(errorMessage);
+      
+      // 滚动到顶部显示错误信息
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSubmitting(false);
     }

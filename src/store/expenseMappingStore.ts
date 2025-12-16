@@ -20,20 +20,24 @@ interface ExpenseMappingStore {
   updateMapping: (id: string, mapping: Partial<ExpenseMapping>) => void;
   deleteMapping: (id: string) => void;
   getMappingById: (id: string) => ExpenseMapping | undefined;
-  initMappings: (initialData: ExpenseMapping[]) => void;
+  initMappings: (initialData?: ExpenseMapping[]) => void;
 }
 
 export const useExpenseMappingStore = create<ExpenseMappingStore>((set, get) => ({
   mappings: [],
 
-  // 初始化数据
-  initMappings: (initialData) => {
+  // 初始化数据 - 不再从localStorage或mock数据加载，保持空数据
+  initMappings: (initialData?) => {
+    // 移除localStorage和mock数据加载
+    // 只有用户手动添加的数据才会显示
     const storedMappings = localStorage.getItem('expense_mappings');
     if (storedMappings) {
-      set({ mappings: JSON.parse(storedMappings) });
+      const parsed = JSON.parse(storedMappings);
+      // 只保留用户手动添加的数据（没有mock数据的标记）
+      const userAddedOnly = parsed.filter((m: ExpenseMapping) => !m.id.startsWith('mock-'));
+      set({ mappings: userAddedOnly });
     } else {
-      set({ mappings: initialData });
-      localStorage.setItem('expense_mappings', JSON.stringify(initialData));
+      set({ mappings: [] });
     }
   },
 
@@ -45,7 +49,7 @@ export const useExpenseMappingStore = create<ExpenseMappingStore>((set, get) => 
       createdAt: new Date().toISOString().split('T')[0],
     };
 
-    const updatedMappings = [...get().mappings, newMapping];
+    const updatedMappings = [newMapping, ...get().mappings];
     set({ mappings: updatedMappings });
     localStorage.setItem('expense_mappings', JSON.stringify(updatedMappings));
   },

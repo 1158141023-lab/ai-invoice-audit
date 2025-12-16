@@ -32,18 +32,23 @@ const ExpenseCategoryFormPage: React.FC = () => {
   const loadCategoryData = async () => {
     try {
       setLoading(true);
-      // TODO: 从API加载分类数据
-      // const data = await api.expenseCategories.getById(id);
-      // setFormData(data);
-      
-      // 模拟数据加载
-      const mockData = {
-        name: '办公用品',
-        code: 'OFFICE',
-        description: '办公日常用品采购',
-        isActive: true,
-      };
-      setFormData(mockData);
+      const stored = localStorage.getItem('expenseCategories');
+      if (stored) {
+        const categories = JSON.parse(stored);
+        const category = categories.find((c: any) => c.id === id);
+        if (category) {
+          setFormData({
+            name: category.name,
+            code: category.code,
+            description: category.description,
+            isActive: category.isActive,
+          });
+        } else {
+          setError('未找到该费用分类');
+        }
+      } else {
+        setError('未找到费用分类数据');
+      }
     } catch (error) {
       console.error('加载分类失败:', error);
       setError('加载分类数据失败');
@@ -85,14 +90,38 @@ const ExpenseCategoryFormPage: React.FC = () => {
     try {
       setLoading(true);
       
-      // TODO: 调用API保存数据
+      const stored = localStorage.getItem('expenseCategories');
+      let categories = stored ? JSON.parse(stored) : [];
+      
       if (isEditMode) {
-        // await api.expenseCategories.update(id, formData);
+        // 更新现有分类
+        const index = categories.findIndex((c: any) => c.id === id);
+        if (index !== -1) {
+          categories[index] = {
+            ...categories[index],
+            ...formData,
+            updatedAt: new Date().toISOString().slice(0, 10),
+          };
+        } else {
+          throw new Error('未找到要更新的分类');
+        }
         console.log('更新费用分类:', formData);
       } else {
-        // await api.expenseCategories.create(formData);
-        console.log('创建费用分类:', formData);
+        // 创建新分类
+        const newCategory = {
+          id: 'cat_' + Date.now(),
+          ...formData,
+          sortOrder: categories.length > 0 ? Math.max(...categories.map((c: any) => c.sortOrder)) + 10 : 10,
+          usageCount: 0,
+          createdBy: '管理员',
+          createdAt: new Date().toISOString().slice(0, 10),
+        };
+        categories.push(newCategory);
+        console.log('创建费用分类:', newCategory);
       }
+      
+      // 保存到 localStorage
+      localStorage.setItem('expenseCategories', JSON.stringify(categories));
 
       navigate('/expense-categories');
     } catch (error: any) {

@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
+import { useExpenseMappingInit } from '@/hooks/useExpenseMappingInit'
 import LoginPage from '@/pages/LoginPage'
 import DashboardLayout from '@/layouts/DashboardLayout'
 import HomePage from '@/pages/HomePage'
@@ -28,6 +29,11 @@ import ExpenseMappingFormPage from './pages/ExpenseMappingFormPage';
 import TaxRegulationPage from './pages/TaxRegulationPage';
 import TaxRegulationFormPage from './pages/TaxRegulationFormPage';
 import TaxRegulationDetailPage from './pages/TaxRegulationDetailPage';
+import InvoiceCollectionPage from './pages/InvoiceCollectionPage';
+import InvoiceCollectionDetailPage from './pages/InvoiceCollectionDetailPage';
+import InvoiceContentRiskPage from './pages/InvoiceContentRiskPage';
+import WhitelistManagementPage from './pages/WhitelistManagementPage';
+import AuditTestPage from './pages/AuditTestPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -35,6 +41,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  // 初始化费用归类映射数据
+  useExpenseMappingInit()
+  
   return (
     <Router>
       <Routes>
@@ -51,6 +60,8 @@ function App() {
           <Route path="upload" element={<UploadPage />} />
           <Route path="invoices" element={<InvoiceListPage />} />
           <Route path="invoices/:id" element={<InvoiceDetailPage />} />
+          <Route path="invoice-collection" element={<InvoiceCollectionPage />} />
+          <Route path="invoice-collection/:id" element={<InvoiceCollectionDetailPage />} />
           <Route path="exceptions" element={<ExceptionPage />} />
           <Route path="rules" element={<RuleConfigPage />} />
           <Route path="rules/new" element={<RuleFormPage />} />
@@ -81,6 +92,9 @@ function App() {
           <Route path="risk-enterprises/new" element={<RiskEnterpriseFormPage />} />
           <Route path="risk-enterprises/edit/:id" element={<RiskEnterpriseFormPage />} />
           <Route path="risk-enterprises/detail/:id" element={<RiskEnterpriseDetailPage />} />
+          <Route path="invoice-content-risk" element={<InvoiceContentRiskPage />} />
+          <Route path="whitelist-management" element={<WhitelistManagementPage />} />
+          <Route path="audit-test" element={<AuditTestPage />} />
         </Route>
       </Routes>
     </Router>

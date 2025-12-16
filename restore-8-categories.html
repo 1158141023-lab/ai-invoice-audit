@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>恢复8条规则分类</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 32px;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+    .category-list {
+      background: #f0f9ff;
+      border: 2px solid #3b82f6;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .category-item {
+      padding: 12px;
+      margin: 8px 0;
+      background: white;
+      border-radius: 6px;
+      border-left: 4px solid #3b82f6;
+    }
+    .category-item.highlight {
+      border-left-color: #10b981;
+      background: #f0fdf4;
+    }
+    .category-item h3 {
+      margin: 0 0 5px 0;
+      color: #1e40af;
+      font-size: 16px;
+    }
+    .category-item p {
+      margin: 0;
+      color: #64748b;
+      font-size: 14px;
+    }
+    .category-item .meta {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 5px;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 10px 10px 10px 0;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    button.secondary {
+      background: #64748b;
+      box-shadow: 0 4px 12px rgba(100, 116, 139, 0.4);
+    }
+    .status {
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 8px;
+      display: none;
+      animation: slideIn 0.3s ease-out;
+    }
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #10b981;
+      display: block;
+    }
+    .status.info {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 2px solid #3b82f6;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔄 恢复8条规则分类</h1>
+    <p class="subtitle">恢复你上次添加的规则分类数据</p>
+    
+    <div class="category-list">
+      <h2 style="margin-top: 0; color: #1e40af;">将恢复以下8个规则分类：</h2>
+      
+      <div class="category-item">
+        <h3>1️⃣ 基础验证类</h3>
+        <p>基本的发票信息验证规则</p>
+        <div class="meta">排序: 10 | 创建人: 张三</div>
+      </div>
+      
+      <div class="category-item highlight">
+        <h3>2️⃣ 基础合规类 ⭐</h3>
+        <p>发票主体校验、真伪查验、介质要求等基础合规规则</p>
+        <div class="meta">排序: 15 | 创建人: 管理员 | 规则数: 10条</div>
+      </div>
+      
+      <div class="category-item">
+        <h3>3️⃣ 金额合规类</h3>
+        <p>金额相关的审核规则</p>
+        <div class="meta">排序: 20 | 创建人: 张三</div>
+      </div>
+      
+      <div class="category-item">
+        <h3>4️⃣ 发票信息类</h3>
+        <p>发票信息完整性检查</p>
+        <div class="meta">排序: 30 | 创建人: 李四</div>
+      </div>
+      
+      <div class="category-item">
+        <h3>5️⃣ 业务规则类</h3>
+        <p>业务逻辑相关规则</p>
+        <div class="meta">排序: 40 | 创建人: 李四</div>
+      </div>
+      
+      <div class="category-item">
+        <h3>6️⃣ 合规性控制类</h3>
+        <p>合规性检查规则</p>
+        <div class="meta">排序: 50 | 创建人: 王五</div>
+      </div>
+      
+      <div class="category-item">
+        <h3>7️⃣ 补充材料类</h3>
+        <p>补充材料相关规则</p>
+        <div class="meta">排序: 70 | 创建人: 赵六</div>
+      </div>
+      
+      <div class="category-item">
+        <h3>8️⃣ 审批合同类</h3>
+        <p>审批和合同相关规则</p>
+        <div class="meta">排序: 80 | 创建人: 赵六</div>
+      </div>
+    </div>
+    
+    <div id="status" class="status"></div>
+    
+    <button onclick="restoreCategories()">
+      ✨ 立即恢复8条分类
+    </button>
+    <button onclick="checkCurrent()" class="secondary">
+      🔍 查看当前分类
+    </button>
+  </div>
+
+  <script>
+    // 8条规则分类（不包含"高风险控制类"和"日常生活开支类"）
+    const ruleCategories = [
+      { id: '1', name: '基础验证类', description: '基本的发票信息验证规则', sortOrder: 10, ruleCount: 0, isActive: true, createdBy: '张三', createdAt: '2025-01-15' },
+      { id: '10', name: '基础合规类', description: '发票主体校验、真伪查验、介质要求等基础合规规则', sortOrder: 15, ruleCount: 10, isActive: true, createdBy: '管理员', createdAt: '2024-12-11' },
+      { id: '2', name: '金额合规类', description: '金额相关的审核规则', sortOrder: 20, ruleCount: 0, isActive: true, createdBy: '张三', createdAt: '2025-01-15' },
+      { id: '3', name: '发票信息类', description: '发票信息完整性检查', sortOrder: 30, ruleCount: 0, isActive: true, createdBy: '李四', createdAt: '2025-01-16' },
+      { id: '4', name: '业务规则类', description: '业务逻辑相关规则', sortOrder: 40, ruleCount: 0, isActive: true, createdBy: '李四', createdAt: '2025-01-16' },
+      { id: '5', name: '合规性控制类', description: '合规性检查规则', sortOrder: 50, ruleCount: 0, isActive: true, createdBy: '王五', createdAt: '2025-01-17' },
+      { id: '8', name: '补充材料类', description: '补充材料相关规则', sortOrder: 70, ruleCount: 0, isActive: true, createdBy: '赵六', createdAt: '2025-01-19' },
+      { id: '9', name: '审批合同类', description: '审批和合同相关规则', sortOrder: 80, ruleCount: 0, isActive: true, createdBy: '赵六', createdAt: '2025-01-20' },
+    ];
+
+    function showStatus(message, type = 'info') {
+      const status = document.getElementById('status');
+      status.innerHTML = message;
+      status.className = `status ${type}`;
+    }
+
+    function checkCurrent() {
+      const stored = localStorage.getItem('ruleCategories');
+      if (stored) {
+        const current = JSON.parse(stored);
+        showStatus(`📊 当前有 ${current.length} 个规则分类<br>分类列表: ${current.map(c => c.name).join(', ')}`, 'info');
+      } else {
+        showStatus('📭 当前没有规则分类数据', 'info');
+      }
+    }
+
+    function restoreCategories() {
+      try {
+        localStorage.setItem('ruleCategories', JSON.stringify(ruleCategories));
+        
+        let message = '🎉 成功恢复 8 条规则分类！<br><br>';
+        message += '<strong>已恢复的分类：</strong><br>';
+        message += ruleCategories
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((c, i) => `${i + 1}. ${c.name}`)
+          .join('<br>');
+        message += '<br><br>✅ 包含"基础合规类"（10条规则）';
+        message += '<br><br>📱 现在可以关闭此页面，在应用中查看恢复的分类';
+        
+        showStatus(message, 'success');
+        
+        setTimeout(() => {
+          if (confirm('是否立即跳转到规则分类配置页面？')) {
+            window.location.href = 'http://localhost:3003/rule-categories';
+          }
+        }, 2000);
+        
+      } catch (error) {
+        showStatus('❌ 恢复失败: ' + error.message, 'info');
+      }
+    }
+
+    // 页面加载时检查当前状态
+    window.onload = function() {
+      checkCurrent();
+    };
+  </script>
+</body>
+</html>

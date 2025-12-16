@@ -6,8 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Plus, Edit, Trash2, Search, FileText } from 'lucide-react'
 import { useExpenseMappingStore } from '@/store/expenseMappingStore'
 
-// 初始模拟费用归类明细数据
-const initialMockExpenseMappings = [
+// 移除mock数据，改为从数据库加载
+const initialMockExpenseMappings_REMOVED = [
   { 
     id: '1', 
     invoiceContent: '广告费', 
@@ -148,9 +148,9 @@ const ExpenseMappingPage = () => {
   
   const { mappings: allMappings, initMappings, deleteMapping } = useExpenseMappingStore()
 
-  // 初始化数据
+  // 初始化数据 - 不再加载mock数据，只从数据库加载
   useEffect(() => {
-    initMappings(initialMockExpenseMappings)
+    initMappings()
   }, [initMappings])
 
   // 截断备注文本，最多显示10个字符

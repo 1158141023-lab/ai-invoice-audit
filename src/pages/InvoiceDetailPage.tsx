@@ -1,25 +1,53 @@
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
-import { CheckCircle, XCircle, FileText } from 'lucide-react'
-import { mockInvoices } from '@/data/mockData'
+import { CheckCircle, XCircle, FileText, ArrowLeft, ExternalLink, Download } from 'lucide-react'
+import { useInvoiceStore } from '@/store/invoiceStore'
 import { formatCurrency, formatDateTime } from '@/lib/utils'
 
 const InvoiceDetailPage = () => {
   const { id } = useParams()
-  const invoice = mockInvoices.find(inv => inv.id === id)
+  const navigate = useNavigate()
+  const { getInvoiceById } = useInvoiceStore()
+  const invoice = getInvoiceById(id || '')
 
   if (!invoice) {
-    return <div className="p-6">发票不存在</div>
+    return (
+      <div className="p-6">
+        <div className="max-w-md mx-auto mt-20 text-center">
+          <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <FileText className="text-gray-400" size={40} />
+          </div>
+          <h2 className="text-xl font-semibold text-gray-800 mb-2">发票不存在</h2>
+          <p className="text-gray-600 mb-6">未找到该发票信息，可能已被删除或ID错误</p>
+          <Button onClick={() => navigate('/invoices')}>
+            <ArrowLeft size={18} className="mr-2" />
+            返回发票列表
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div className="p-6 space-y-6">
+      {/* 返回按钮 */}
+      <div>
+        <Button 
+          variant="ghost" 
+          onClick={() => navigate('/invoices')}
+          className="mb-4 -ml-2"
+        >
+          <ArrowLeft size={18} className="mr-2" />
+          返回发票列表
+        </Button>
+      </div>
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">发票详情</h1>
-          <p className="text-gray-600 mt-1">发票代码: {invoice.code} - {invoice.number}</p>
+          <p className="text-gray-600 mt-1">发票代码: {invoice.code || '-'} - {invoice.number}</p>
         </div>
         <Badge variant={
           invoice.status === 'approved' ? 'success' :
@@ -35,12 +63,65 @@ const InvoiceDetailPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>发票影像</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle>发票影像</CardTitle>
+              {invoice.fileUrl && (
+                <div className="flex gap-2">
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => window.open(invoice.fileUrl, '_blank')}
+                    className="text-blue-600 hover:text-blue-700"
+                  >
+                    <ExternalLink size={14} className="mr-1" />
+                    查看原始文件
+                  </Button>
+                  {invoice.fileName && (
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = invoice.fileUrl!;
+                        link.download = invoice.fileName!;
+                        link.click();
+                      }}
+                    >
+                      <Download size={14} className="mr-1" />
+                      下载
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="aspect-[3/4] bg-gray-100 rounded-lg flex items-center justify-center">
-              <FileText size={48} className="text-gray-400" />
-            </div>
+            {invoice.imageUrl ? (
+              <div className="space-y-3">
+                <div className="aspect-[3/4] bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+                  <img 
+                    src={invoice.imageUrl} 
+                    alt={`发票 ${invoice.number}`}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                {invoice.fileName && (
+                  <div className="text-xs text-gray-500 flex items-center justify-between">
+                    <span className="truncate flex-1" title={invoice.fileName}>
+                      <FileText size={12} className="inline mr-1" />
+                      {invoice.fileName}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="aspect-[3/4] bg-gray-100 rounded-lg flex items-center justify-center">
+                <div className="text-center">
+                  <FileText size={48} className="text-gray-400 mx-auto mb-2" />
+                  <p className="text-sm text-gray-500">暂无发票影像</p>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -53,7 +134,7 @@ const InvoiceDetailPage = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm text-gray-600">发票代码</label>
-                  <div className="font-medium">{invoice.code}</div>
+                  <div className="font-medium">{invoice.code || '-'}</div>
                 </div>
                 <div>
                   <label className="text-sm text-gray-600">发票号码</label>

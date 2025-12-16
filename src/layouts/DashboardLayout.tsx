@@ -1,17 +1,23 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { 
   LayoutDashboard, Upload, FileText, AlertCircle, Settings, Users, 
   History, BarChart3, Menu, X, Search, Bell, User, LogOut,
-  Folder, Shield, UserCog, UserCheck, Tag, FileSpreadsheet, BookOpen
+  Folder, Shield, UserCog, UserCheck, Tag, FileSpreadsheet, BookOpen, Database,
+  ExternalLink, CheckCircle, XCircle, AlertOctagon, AlertTriangle, ListChecks
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
+import { useETaxStore } from '@/store/etaxStore'
 import { cn } from '@/lib/utils'
+import ETaxLoginDialog from '@/components/ETaxLoginDialog'
 
 const DashboardLayout = () => {
   const [collapsed, setCollapsed] = useState(false)
+  const [showETaxLogin, setShowETaxLogin] = useState(false)
+  const [checkingStatus, setCheckingStatus] = useState(false)
   const location = useLocation()
   const { user, logout } = useAuthStore()
+  const { isLoggedIn, loginInfo, logout: etaxLogout, checkLoginStatus } = useETaxStore()
 
   const menuItems = [
     { path: '/', icon: LayoutDashboard, label: '首页', exact: true },
@@ -19,6 +25,7 @@ const DashboardLayout = () => {
       label: '发票管理',
       icon: Folder,
       children: [
+        { path: '/invoice-collection', icon: Database, label: '发票归集' },
         { path: '/upload', icon: Upload, label: '发票上传' },
         { path: '/invoices', icon: FileText, label: '发票列表' },
         { path: '/exceptions', icon: AlertCircle, label: '异常处理' },
@@ -28,12 +35,20 @@ const DashboardLayout = () => {
       label: '系统设置',
       icon: Settings,
       children: [
-        { path: '/rules', icon: Settings, label: '审核规则配置' },
+        { path: '/rules', icon: ListChecks, label: '审核规则配置' },
         { path: '/rule-categories', icon: Folder, label: '规则分类配置' },
-        { path: '/risk-enterprises', icon: Shield, label: '风险企业管理' },
         { path: '/expense-categories', icon: Tag, label: '费用分类' },
         { path: '/expense-mapping', icon: FileSpreadsheet, label: '费用归类明细' },
         { path: '/tax-regulations', icon: BookOpen, label: '财税法律法规库' },
+      ],
+    },
+    {
+      label: '风险维度管理',
+      icon: AlertTriangle,
+      children: [
+        { path: '/risk-enterprises', icon: Shield, label: '风险企业管理' },
+        { path: '/invoice-content-risk', icon: AlertOctagon, label: '开票内容风险管理' },
+        { path: '/whitelist-management', icon: CheckCircle, label: '白名单管理' },
       ],
     },
     {
@@ -60,6 +75,29 @@ const DashboardLayout = () => {
     }
     return location.pathname.startsWith(path)
   }
+
+  // 检查电子税务局登录状态
+  const handleCheckETaxStatus = async () => {
+    setCheckingStatus(true)
+    try {
+      await checkLoginStatus()
+    } finally {
+      setCheckingStatus(false)
+    }
+  }
+
+  // 组件挂载时检查登录状态
+  useEffect(() => {
+    handleCheckETaxStatus()
+    
+    // 每5分钟自动检查一次
+    const interval = setInterval(() => {
+      handleCheckETaxStatus()
+    }, 5 * 60 * 1000)
+    
+    return () => clearInterval(interval)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div className="h-screen flex flex-col bg-gray-50">
@@ -91,6 +129,70 @@ const DashboardLayout = () => {
             <Bell size={20} />
             <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
           </button>
+          
+          {/* 电子税务局登录入口 */}
+          <div className="relative group">
+            <button
+              onClick={() => !isLoggedIn && setShowETaxLogin(true)}
+              className={cn(
+                "flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
+                isLoggedIn 
+                  ? "text-white bg-green-600 hover:bg-green-700"
+                  : "text-white bg-blue-600 hover:bg-blue-700"
+              )}
+              title={isLoggedIn ? `已登录: ${loginInfo?.province} - ${loginInfo?.taxId}` : "点击登录电子税务局"}
+            >
+              {checkingStatus ? (
+                <span className="inline-block animate-spin">⏳</span>
+              ) : isLoggedIn ? (
+                <CheckCircle size={16} />
+              ) : (
+                <ExternalLink size={16} />
+              )}
+              <span>{isLoggedIn ? '已登录' : '电子税务局登录'}</span>
+            </button>
+            
+            {/* 登录状态下拉菜单 */}
+            {isLoggedIn && (
+              <div className="absolute right-0 top-full mt-1 w-64 bg-white rounded-md shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                <div className="p-3 border-b border-gray-200">
+                  <div className="text-xs text-gray-500 mb-1">登录信息</div>
+                  <div className="text-sm font-medium text-gray-900">{loginInfo?.province}</div>
+                  <div className="text-xs text-gray-600 font-mono mt-1">{loginInfo?.taxId}</div>
+                  <div className="text-xs text-gray-500 mt-1">
+                    {loginInfo?.loginMode === 'enterprise' ? '企业业务' : '代理业务'}
+                  </div>
+                  {loginInfo?.loginTime && (
+                    <div className="text-xs text-gray-400 mt-1">
+                      登录时间: {new Date(loginInfo.loginTime).toLocaleString('zh-CN')}
+                    </div>
+                  )}
+                </div>
+                <div className="p-2">
+                  <button
+                    onClick={handleCheckETaxStatus}
+                    disabled={checkingStatus}
+                    className="w-full px-3 py-2 text-sm text-left text-gray-700 hover:bg-gray-100 rounded flex items-center gap-2"
+                  >
+                    <ExternalLink size={14} />
+                    刷新状态
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirm('确定要退出电子税务局登录吗？')) {
+                        etaxLogout()
+                      }
+                    }}
+                    className="w-full px-3 py-2 text-sm text-left text-red-600 hover:bg-red-50 rounded flex items-center gap-2"
+                  >
+                    <LogOut size={14} />
+                    退出登录
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="flex items-center gap-2 border-l pl-4">
             <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white">
               <User size={18} />
@@ -170,6 +272,16 @@ const DashboardLayout = () => {
           <Outlet />
         </main>
       </div>
+
+      {/* 电子税务局登录弹窗 */}
+      <ETaxLoginDialog
+        open={showETaxLogin}
+        onOpenChange={setShowETaxLogin}
+        onSuccess={() => {
+          console.log('电子税务局登录成功')
+          handleCheckETaxStatus()
+        }}
+      />
     </div>
   )
 }

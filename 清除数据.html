@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清除发票数据</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .status {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .status-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗑️ 清除发票数据</h1>
+        <p class="subtitle">AI智能发票审核系统 - 数据管理工具</p>
+        
+        <div id="alert" class="alert"></div>
+        
+        <div class="status">
+            <div class="status-item">
+                <span class="status-label">发票数据状态</span>
+                <span class="status-value" id="dataStatus">
+                    <span class="badge badge-warning">检查中...</span>
+                </span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">发票数量</span>
+                <span class="status-value" id="invoiceCount">-</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">存储大小</span>
+                <span class="status-value" id="storageSize">-</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">最后更新</span>
+                <span class="status-value" id="lastUpdate">-</span>
+            </div>
+        </div>
+        
+        <button class="btn-danger" onclick="clearAllData()">
+            🗑️ 清除所有发票数据
+        </button>
+        
+        <button class="btn-primary" onclick="checkData()">
+            🔄 重新检查
+        </button>
+        
+        <button class="btn-secondary" onclick="window.close()">
+            ✖️ 关闭
+        </button>
+        
+        <div class="footer">
+            <p>⚠️ 清除操作不可恢复，请谨慎操作</p>
+            <p>数据存储在浏览器LocalStorage中</p>
+        </div>
+    </div>
+
+    <script>
+        // 检查数据
+        function checkData() {
+            const storageKey = 'invoice-storage';
+            const data = localStorage.getItem(storageKey);
+            
+            if (!data) {
+                document.getElementById('dataStatus').innerHTML = 
+                    '<span class="badge badge-success">无数据</span>';
+                document.getElementById('invoiceCount').textContent = '0';
+                document.getElementById('storageSize').textContent = '0 KB';
+                document.getElementById('lastUpdate').textContent = '从未';
+                return;
+            }
+            
+            try {
+                const parsed = JSON.parse(data);
+                const invoices = parsed.state?.invoices || [];
+                const count = invoices.length;
+                const size = (new Blob([data]).size / 1024).toFixed(2);
+                
+                document.getElementById('dataStatus').innerHTML = 
+                    count > 0 
+                        ? '<span class="badge badge-danger">有数据</span>'
+                        : '<span class="badge badge-success">无数据</span>';
+                document.getElementById('invoiceCount').textContent = count;
+                document.getElementById('storageSize').textContent = size + ' KB';
+                
+                // 获取最后一条发票的上传时间
+                if (count > 0 && invoices[0].uploadTime) {
+                    document.getElementById('lastUpdate').textContent = invoices[0].uploadTime;
+                } else {
+                    document.getElementById('lastUpdate').textContent = '未知';
+                }
+            } catch (e) {
+                document.getElementById('dataStatus').innerHTML = 
+                    '<span class="badge badge-warning">数据错误</span>';
+                console.error('解析数据失败:', e);
+            }
+        }
+        
+        // 清除所有数据
+        function clearAllData() {
+            if (!confirm('确定要清除所有发票数据吗？\n\n此操作不可恢复！')) {
+                return;
+            }
+            
+            const storageKey = 'invoice-storage';
+            
+            try {
+                localStorage.removeItem(storageKey);
+                
+                // 显示成功消息
+                const alert = document.getElementById('alert');
+                alert.className = 'alert alert-success';
+                alert.style.display = 'block';
+                alert.textContent = '✅ 已成功清除所有发票数据！';
+                
+                // 3秒后隐藏提示
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 3000);
+                
+                // 重新检查数据
+                checkData();
+            } catch (e) {
+                alert('清除失败：' + e.message);
+            }
+        }
+        
+        // 页面加载时检查数据
+        window.addEventListener('load', checkData);
+        
+        // 每5秒自动检查一次
+        setInterval(checkData, 5000);
+    </script>
+</body>
+</html>

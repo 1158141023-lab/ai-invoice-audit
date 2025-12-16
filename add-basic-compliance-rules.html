@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>添加基础合规类审核规则</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 1200px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 32px;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+    .rule-section {
+      background: #f0f9ff;
+      border: 2px solid #3b82f6;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .rule-section h3 {
+      margin: 0 0 15px 0;
+      color: #1e40af;
+      font-size: 18px;
+    }
+    .rule-item {
+      padding: 10px;
+      margin: 8px 0;
+      background: white;
+      border-radius: 6px;
+      border-left: 4px solid #10b981;
+    }
+    .rule-item strong {
+      color: #059669;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 10px 10px 10px 0;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    button.secondary {
+      background: #64748b;
+      box-shadow: 0 4px 12px rgba(100, 116, 139, 0.4);
+    }
+    .status {
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 8px;
+      display: none;
+      animation: slideIn 0.3s ease-out;
+    }
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #10b981;
+      display: block;
+    }
+    .status.info {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 2px solid #3b82f6;
+      display: block;
+    }
+    .warning-box {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px 0;
+    }
+    .info-box {
+      background: #e0f2fe;
+      border: 2px solid #0ea5e9;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>📋 添加基础合规类审核规则</h1>
+    <p class="subtitle">添加10条基础合规类规则到审核规则配置</p>
+    
+    <div class="info-box">
+      <strong>📌 规则分类：</strong>基础合规类规则<br>
+      <strong>📊 规则数量：</strong>10条<br>
+      <strong>🔢 规则编号：</strong>001 - 010
+    </div>
+    
+    <div class="rule-section">
+      <h3>1.1 发票主体校验（3条）</h3>
+      <div class="rule-item">
+        <strong>001</strong> - 购买方抬头与主播工作室名称/税号完全一致
+      </div>
+      <div class="rule-item">
+        <strong>002</strong> - 开票日期不得早于工作室成立日期
+      </div>
+      <div class="rule-item">
+        <strong>003</strong> - 工作室状态为正常经营（非注销/吊销/异常）
+      </div>
+    </div>
+    
+    <div class="rule-section">
+      <h3>1.2 发票真伪与状态（4条）</h3>
+      <div class="rule-item">
+        <strong>004</strong> - 通过税务系统查验，状态为"正常"
+      </div>
+      <div class="rule-item">
+        <strong>005</strong> - 已作废/票据异常/未查到此票 → 拒绝
+      </div>
+      <div class="rule-item">
+        <strong>006</strong> - 已红冲 → 待定（需同时上传红字发票及说明）
+      </div>
+      <div class="rule-item">
+        <strong>007</strong> - 发票代码+号码在账套内不重复
+      </div>
+    </div>
+    
+    <div class="rule-section">
+      <h3>1.3 发票介质要求（3条）</h3>
+      <div class="rule-item">
+        <strong>008</strong> - 电子发票必须提供原版PDF/XML文件
+      </div>
+      <div class="rule-item">
+        <strong>009</strong> - 仅提供截图或照片 → 拒绝
+      </div>
+      <div class="rule-item">
+        <strong>010</strong> - 纸质发票需清晰完整，无涂改
+      </div>
+    </div>
+    
+    <div class="warning-box">
+      <strong>⚠️ 注意：</strong>此操作会将新规则添加到现有规则中（不会覆盖已有规则）
+    </div>
+    
+    <div id="status" class="status"></div>
+    
+    <button onclick="addRules()">
+      ✨ 添加10条规则
+    </button>
+    <button onclick="checkCurrent()" class="secondary">
+      🔍 查看当前规则
+    </button>
+  </div>
+
+  <script>
+    // 10条基础合规类审核规则
+    const newRules = [
+      // 1.1 发票主体校验
+      {
+        id: 'rule_' + Date.now() + '_001',
+        ruleNumber: '001',
+        name: '购买方抬头与主播工作室名称/税号完全一致',
+        category: '基础合规类规则',
+        description: '验证发票购买方信息与主播工作室的注册名称和税号是否完全匹配',
+        riskLevel: 'high',
+        requiredDocuments: ['发票原件', '工作室营业执照'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'rule_' + Date.now() + '_002',
+        ruleNumber: '002',
+        name: '开票日期不得早于工作室成立日期',
+        category: '基础合规类规则',
+        description: '发票开具日期必须晚于或等于工作室注册成立日期',
+        riskLevel: 'high',
+        requiredDocuments: ['发票原件', '工作室营业执照'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'rule_' + Date.now() + '_003',
+        ruleNumber: '003',
+        name: '工作室状态为正常经营（非注销/吊销/异常）',
+        category: '基础合规类规则',
+        description: '工作室经营状态必须为正常，不得为注销、吊销或异常状态',
+        riskLevel: 'high',
+        requiredDocuments: ['工作室营业执照', '企业信用信息查询结果'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      },
+      // 1.2 发票真伪与状态
+      {
+        id: 'rule_' + Date.now() + '_004',
+        ruleNumber: '004',
+        name: '通过税务系统查验，状态为"正常"',
+        category: '基础合规类规则',
+        description: '发票必须通过国家税务总局发票查验系统验证，且状态显示为正常',
+        riskLevel: 'high',
+        requiredDocuments: ['发票原件', '发票查验截图'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'rule_' + Date.now() + '_005',
+        ruleNumber: '005',
+        name: '已作废/票据异常/未查到此票 → 拒绝',
+        category: '基础合规类规则',
+        description: '发票状态为作废、异常或无法查询时，直接拒绝报销',
+        riskLevel: 'high',
+        requiredDocuments: ['发票原件', '发票查验截图'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'rule_' + Date.now() + '_006',
+        ruleNumber: '006',
+        name: '已红冲 → 待定（需同时上传红字发票及说明）',
+        category: '基础合规类规则',
+        description: '发票已红冲时需提供红字发票和冲红说明，进行待定审核',
+        riskLevel: 'medium',
+        requiredDocuments: ['原发票', '红字发票', '冲红说明'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'rule_' + Date.now() + '_007',
+        ruleNumber: '007',
+        name: '发票代码+号码在账套内不重复',
+        category: '基础合规类规则',
+        description: '同一张发票（代码+号码）在系统内不得重复报销',
+        riskLevel: 'high',
+        requiredDocuments: ['发票原件'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      },
+      // 1.3 发票介质要求
+      {
+        id: 'rule_' + Date.now() + '_008',
+        ruleNumber: '008',
+        name: '电子发票必须提供原版PDF/XML文件',
+        category: '基础合规类规则',
+        description: '电子发票需提供税务系统导出的原版PDF或XML格式文件',
+        riskLevel: 'high',
+        requiredDocuments: ['电子发票PDF文件', '或XML文件'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'rule_' + Date.now() + '_009',
+        ruleNumber: '009',
+        name: '仅提供截图或照片 → 拒绝',
+        category: '基础合规类规则',
+        description: '不接受发票截图或照片作为报销凭证，必须提供原件或原版文件',
+        riskLevel: 'high',
+        requiredDocuments: ['发票原件或原版文件'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: 'rule_' + Date.now() + '_010',
+        ruleNumber: '010',
+        name: '纸质发票需清晰完整，无涂改',
+        category: '基础合规类规则',
+        description: '纸质发票必须清晰、完整、无涂改、无破损，各项信息可清楚辨认',
+        riskLevel: 'medium',
+        requiredDocuments: ['纸质发票原件'],
+        auditStatus: '待初审',
+        isActive: true,
+        createdBy: '管理员',
+        createdAt: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      }
+    ];
+
+    function showStatus(message, type = 'info') {
+      const status = document.getElementById('status');
+      status.innerHTML = message;
+      status.className = `status ${type}`;
+    }
+
+    function checkCurrent() {
+      const stored = localStorage.getItem('audit_rules');
+      if (stored) {
+        const current = JSON.parse(stored);
+        const basicRules = current.filter(r => r.category === '基础合规类规则');
+        showStatus(
+          `📊 当前审核规则数据<br>` +
+          `总规则数: ${current.length} 条<br>` +
+          `基础合规类规则: ${basicRules.length} 条<br><br>` +
+          `分类分布: ${[...new Set(current.map(r => r.category))].join(', ')}`,
+          'info'
+        );
+      } else {
+        showStatus('📭 当前没有审核规则数据', 'info');
+      }
+    }
+
+    function addRules() {
+      try {
+        // 检查规则分类是否存在
+        const categories = localStorage.getItem('ruleCategories');
+        if (categories) {
+          const categoryList = JSON.parse(categories);
+          const hasCategory = categoryList.some(c => c.name === '基础合规类规则');
+          
+          if (!hasCategory) {
+            if (!confirm('⚠️ 警告：规则分类"基础合规类规则"不存在！\n\n建议先添加该分类。\n\n是否仍然继续添加规则？')) {
+              return;
+            }
+          }
+        }
+        
+        const stored = localStorage.getItem('audit_rules');
+        let existingRules = [];
+        
+        if (stored) {
+          existingRules = JSON.parse(stored);
+        }
+        
+        // 检查是否已存在相同规则编号
+        const existingNumbers = new Set(existingRules.map(r => r.ruleNumber));
+        const duplicates = newRules.filter(r => existingNumbers.has(r.ruleNumber));
+        
+        if (duplicates.length > 0) {
+          if (!confirm(`⚠️ 警告：以下规则编号已存在：\n\n${duplicates.map(r => r.ruleNumber + ' - ' + r.name).join('\n')}\n\n是否仍然继续添加？这会创建重复的规则编号。`)) {
+            return;
+          }
+        }
+        
+        // 合并现有规则和新规则
+        const allRules = [...existingRules, ...newRules];
+        
+        // 保存到 localStorage
+        localStorage.setItem('audit_rules', JSON.stringify(allRules));
+        
+        // 更新规则分类的规则数量
+        if (categories) {
+          const categoryList = JSON.parse(categories);
+          const categoryIndex = categoryList.findIndex(c => c.name === '基础合规类规则');
+          if (categoryIndex !== -1) {
+            const basicRulesCount = allRules.filter(r => r.category === '基础合规类规则').length;
+            categoryList[categoryIndex].ruleCount = basicRulesCount;
+            localStorage.setItem('ruleCategories', JSON.stringify(categoryList));
+          }
+        }
+        
+        let message = '🎉 成功添加 10 条基础合规类审核规则！<br><br>';
+        message += '<strong>已添加的规则：</strong><br>';
+        message += '<strong>1.1 发票主体校验</strong><br>';
+        message += '001 - 购买方抬头与主播工作室名称/税号完全一致<br>';
+        message += '002 - 开票日期不得早于工作室成立日期<br>';
+        message += '003 - 工作室状态为正常经营<br><br>';
+        message += '<strong>1.2 发票真伪与状态</strong><br>';
+        message += '004 - 通过税务系统查验，状态为"正常"<br>';
+        message += '005 - 已作废/票据异常/未查到此票 → 拒绝<br>';
+        message += '006 - 已红冲 → 待定<br>';
+        message += '007 - 发票代码+号码在账套内不重复<br><br>';
+        message += '<strong>1.3 发票介质要求</strong><br>';
+        message += '008 - 电子发票必须提供原版PDF/XML文件<br>';
+        message += '009 - 仅提供截图或照片 → 拒绝<br>';
+        message += '010 - 纸质发票需清晰完整，无涂改<br><br>';
+        message += `📊 当前总规则数: ${allRules.length} 条<br>`;
+        message += '📱 现在可以关闭此页面，在应用中查看添加的规则';
+        
+        showStatus(message, 'success');
+        
+        setTimeout(() => {
+          if (confirm('是否立即跳转到审核规则配置页面？')) {
+            window.location.href = 'http://localhost:3003/rules';
+          }
+        }, 2000);
+        
+      } catch (error) {
+        showStatus('❌ 添加失败: ' + error.message, 'info');
+      }
+    }
+
+    // 页面加载时检查当前状态
+    window.onload = function() {
+      checkCurrent();
+    };
+  </script>
+</body>
+</html>

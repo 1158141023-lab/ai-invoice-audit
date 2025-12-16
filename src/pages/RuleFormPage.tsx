@@ -5,9 +5,9 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
-import { mockRuleCategories } from '../data/mockData';
 import { useRuleStore } from '../store/ruleStore';
 import { useAuthStore } from '../store/authStore';
+import { api } from '../lib/api';
 
 const RuleFormPage: React.FC = () => {
   const navigate = useNavigate();
@@ -32,27 +32,8 @@ const RuleFormPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [translating, setTranslating] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
-
-  // 费用分类选项
-  const expenseCategoryOptions = [
-    '租赁费及物业管理费',
-    '咨询服务费',
-    '主播颜值管理支出',
-    '主播所穿服饰饰品',
-    '主播间装修支出',
-    '主播技能提升',
-    '直播必须硬件设备',
-    '直播办公家具用品',
-    '直播办公场地支出',
-    '业务招待费',
-    '业务宣传费',
-    '投流支出',
-    '其他业务成本',
-    '萌宠主播相关支出',
-    '美食探店相关支出',
-    '差旅费',
-    '办公费',
-  ];
+  const [ruleNumber, setRuleNumber] = useState<string>('');
+  const [expenseCategoryOptions, setExpenseCategoryOptions] = useState<string[]>([]);
 
   // 审核状态选项
   const auditStatusOptions: Array<'待初审' | '待复审' | '完成'> = [
@@ -61,21 +42,102 @@ const RuleFormPage: React.FC = () => {
     '完成',
   ];
 
-  // 加载规则分类
+  // 加载规则分类、费用分类和规则编号
   useEffect(() => {
-    loadCategories();
-    if (isEditMode) {
-      loadRuleData();
-    }
+    const init = async () => {
+      await loadCategories();
+      await loadExpenseCategories();
+      if (isEditMode) {
+        await loadRuleData();
+      } else {
+        // 新增模式：生成下一个规则编号
+        generateNextRuleNumber();
+      }
+    };
+    init();
   }, [id]);
+  
+  // 当费用分类选项加载完成后，如果规则的费用分类为空（数据库中为空），则设置为全选
+  useEffect(() => {
+    if (isEditMode && expenseCategoryOptions.length > 0 && formData.expenseCategories.length === 0) {
+      const rule = getRuleById(id!);
+      console.log('🔍 检查是否需要设置全选:', {
+        规则ID: id,
+        规则费用分类: rule?.expenseCategories,
+        规则费用分类长度: rule?.expenseCategories?.length,
+        当前表单费用分类长度: formData.expenseCategories.length,
+        费用分类选项长度: expenseCategoryOptions.length
+      });
+      
+      // 只有当规则本身的费用分类为空时，才设置为全选
+      if (rule && (!rule.expenseCategories || rule.expenseCategories.length === 0)) {
+        console.log('📋 规则费用分类为空，设置为全选');
+        setFormData(prev => ({
+          ...prev,
+          expenseCategories: [...expenseCategoryOptions]
+        }));
+      } else if (rule && rule.expenseCategories && rule.expenseCategories.length > 0) {
+        // 如果规则有费用分类，但表单中为空（可能是时序问题），则恢复规则的费用分类
+        console.log('📋 恢复规则原有的费用分类:', rule.expenseCategories);
+        setFormData(prev => ({
+          ...prev,
+          expenseCategories: [...rule.expenseCategories]
+        }));
+      }
+    }
+  }, [expenseCategoryOptions, isEditMode]);
+  
+  const generateNextRuleNumber = () => {
+    const { rules } = useRuleStore.getState();
+    const maxNumber = rules.reduce((max, rule) => {
+      const num = parseInt(rule.ruleNumber, 10);
+      return num > max ? num : max;
+    }, 0);
+    const nextNumber = String(maxNumber + 1).padStart(3, '0');
+    setRuleNumber(nextNumber);
+  };
 
   const loadCategories = async () => {
-    // 从规则分类模块加载启用的分类，按sortOrder排序
-    const activeCategories = mockRuleCategories
-      .filter(cat => cat.isActive)
-      .sort((a, b) => a.sortOrder - b.sortOrder)
-      .map(cat => cat.name);
-    setCategories(activeCategories);
+    // 从API加载规则分类
+    try {
+      const response = await api.ruleCategories.list();
+      if (response.success && response.data) {
+        const activeCategories = response.data
+          .filter((cat: any) => cat.is_active)
+          .sort((a: any, b: any) => a.sort_order - b.sort_order)
+          .map((cat: any) => cat.name);
+        
+        setCategories(activeCategories);
+        console.log('📋 已加载 ' + activeCategories.length + ' 个规则分类（来自 API）');
+      } else {
+        console.log('📭 规则分类为空，请先在"规则分类配置"中添加分类');
+        setCategories([]);
+      }
+    } catch (error) {
+      console.error('❌ 加载规则分类失败:', error);
+      setCategories([]);
+    }
+  };
+
+  const loadExpenseCategories = async () => {
+    // 从API加载费用分类
+    try {
+      const response = await api.expenseCategories.active();
+      if (response.success && response.data) {
+        const categoryNames = response.data
+          .sort((a: any, b: any) => a.sort_order - b.sort_order)
+          .map((cat: any) => cat.name);
+        
+        setExpenseCategoryOptions(categoryNames);
+        console.log('💰 已加载 ' + categoryNames.length + ' 个费用分类（来自 API）');
+      } else {
+        console.log('📭 费用分类为空');
+        setExpenseCategoryOptions([]);
+      }
+    } catch (error) {
+      console.error('加载费用分类失败:', error);
+      setExpenseCategoryOptions([]);
+    }
   };
 
   const loadRuleData = async () => {
@@ -84,12 +146,33 @@ const RuleFormPage: React.FC = () => {
       if (id) {
         const rule = getRuleById(id);
         if (rule) {
+          setRuleNumber(rule.ruleNumber);
+          
+          console.log('🔍 loadRuleData - 规则原始数据:', {
+            id: rule.id,
+            expenseCategories: rule.expenseCategories,
+            expenseCategoriesLength: rule.expenseCategories?.length,
+            expenseCategoryOptionsLength: expenseCategoryOptions.length
+          });
+          
+          // 处理费用分类
+          let expenseCategories = rule.expenseCategories || [];
+          
+          // 如果为空数组，等待费用分类选项加载完成后再判断是否全选
+          if (expenseCategories.length === 0 && expenseCategoryOptions.length > 0) {
+            // 空数组表示全选，设置为所有费用分类
+            expenseCategories = [...expenseCategoryOptions];
+            console.log('📋 规则费用分类为空，自动设置为全选:', expenseCategories);
+          } else {
+            console.log('📋 使用规则原有的费用分类:', expenseCategories);
+          }
+          
           setFormData({
             category: rule.category,
             name: rule.name,
             description: rule.description,
             ruleConditionDescription: rule.ruleConditionDescription || rule.description,
-            expenseCategories: rule.expenseCategories || [],
+            expenseCategories,
             auditStatus: rule.auditStatus,
             isActive: rule.isActive,
           });
@@ -155,16 +238,24 @@ const RuleFormPage: React.FC = () => {
         isActive: formData.isActive,
       };
 
+      console.log('📤 准备提交的数据:', {
+        id,
+        expenseCategories: submitData.expenseCategories,
+        expenseCategoriesLength: submitData.expenseCategories.length
+      });
+
       if (isEditMode && id) {
         // 编辑模式，不更新创建人信息
-        updateRule(id, submitData);
-        console.log('更新规则:', submitData);
+        await updateRule(id, submitData);
+        console.log('✅ 规则更新成功:', submitData);
+        alert('规则更新成功！');
       } else {
         // 新增模式，添加创建人信息
         submitData.createdBy = user?.id || '1';
         submitData.createdByName = user?.username || '用户';
         addRule(submitData);
-        console.log('创建规则:', submitData);
+        console.log('✅ 规则创建成功:', submitData);
+        alert('规则创建成功！');
       }
 
       navigate('/rules');
@@ -385,16 +476,16 @@ const RuleFormPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-6">
-      <div className="max-w-5xl mx-auto px-6">
-        {/* 页面头部 */}
-        <div className="mb-6">
+    <div className="min-h-screen bg-gray-50">
+      {/* 固定的页面头部 */}
+      <div className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-5xl mx-auto px-6 py-4">
           <Button
             variant="ghost"
             onClick={() => navigate('/rules')}
-            className="mb-4"
+            className="mb-3 text-base font-medium hover:bg-blue-50 hover:text-blue-700"
           >
-            <ArrowLeft className="h-4 w-4 mr-2" />
+            <ArrowLeft className="h-5 w-5 mr-2" />
             返回列表
           </Button>
           <h1 className="text-2xl font-bold text-gray-900">
@@ -404,6 +495,9 @@ const RuleFormPage: React.FC = () => {
             {isEditMode ? '修改规则配置信息' : '配置新的发票审核规则'}
           </p>
         </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-6 py-6">
 
         {/* 错误提示 */}
         {error && (
@@ -420,6 +514,20 @@ const RuleFormPage: React.FC = () => {
           <Card className="p-6">
             <h2 className="text-lg font-semibold mb-4">基本信息</h2>
             <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  规则编号
+                </label>
+                <div className="flex items-center gap-2">
+                  <code className="px-3 py-2 text-sm font-mono bg-gray-100 text-gray-700 rounded-lg border border-gray-300">
+                    {ruleNumber || '加载中...'}
+                  </code>
+                  <span className="text-xs text-gray-500">
+                    {isEditMode ? '（不可修改）' : '（系统自动生成）'}
+                  </span>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   规则分类 <span className="text-red-500">*</span>
@@ -464,14 +572,35 @@ const RuleFormPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  适用的费用分类 <span className="text-red-500">*</span>
-                  <span className="text-gray-500 text-xs ml-2">(可多选)</span>
-                </label>
-                <div className="border border-gray-300 rounded-lg p-3 max-h-48 overflow-y-auto bg-gray-50">
-                  <div className="grid grid-cols-3 gap-2">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    适用的费用分类 <span className="text-red-500">*</span>
+                    <span className="text-gray-500 text-xs ml-2">(可多选)</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (formData.expenseCategories.length === expenseCategoryOptions.length) {
+                        // 全部已选中，则取消全选
+                        setFormData({ ...formData, expenseCategories: [] });
+                      } else {
+                        // 否则全选
+                        setFormData({ ...formData, expenseCategories: [...expenseCategoryOptions] });
+                      }
+                    }}
+                    className={`px-3 py-1 text-sm font-medium rounded-md border transition-colors ${
+                      formData.expenseCategories.length === expenseCategoryOptions.length 
+                        ? 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200' 
+                        : 'bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100'
+                    }`}
+                  >
+                    {formData.expenseCategories.length === expenseCategoryOptions.length ? '✕ 取消全选' : '✓ 全选'}
+                  </button>
+                </div>
+                <div className="border border-gray-300 rounded-lg p-4 bg-gray-50">
+                  <div className="grid grid-cols-3 gap-3">
                     {expenseCategoryOptions.map(option => (
-                      <label key={option} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
+                      <label key={option} className="flex items-center gap-2 cursor-pointer hover:bg-white p-2 rounded transition-colors">
                         <input
                           type="checkbox"
                           checked={formData.expenseCategories.includes(option)}

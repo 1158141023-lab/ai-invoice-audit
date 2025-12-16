@@ -65,13 +65,25 @@ export const getRiskEnterprises = async (req, res, next) => {
 
     const [enterprises] = await db.query(query, params);
 
-    // 解析JSON字段
-    const processedEnterprises = enterprises.map(ent => ({
-      ...ent,
-      risk_tags: JSON.parse(ent.risk_tags || '[]'),
-      risk_points: JSON.parse(ent.risk_points || '[]'),
-      risk_evidence: JSON.parse(ent.risk_evidence || '[]')
-    }));
+    // 解析JSON字段，安全处理null和空字符串
+    const processedEnterprises = enterprises.map(ent => {
+      const parseJsonSafely = (value) => {
+        if (!value || value === '') return [];
+        try {
+          return JSON.parse(value);
+        } catch (e) {
+          console.warn('JSON解析失败:', value, e);
+          return [];
+        }
+      };
+      
+      return {
+        ...ent,
+        risk_tags: parseJsonSafely(ent.risk_tags),
+        risk_points: parseJsonSafely(ent.risk_points),
+        risk_evidence: parseJsonSafely(ent.risk_evidence)
+      };
+    });
 
     // 获取总数
     let countQuery = 'SELECT COUNT(*) as total FROM risk_enterprise_list WHERE 1=1';
@@ -135,10 +147,20 @@ export const getRiskEnterpriseById = async (req, res, next) => {
 
     const enterprise = enterprises[0];
     
-    // 解析JSON字段
-    enterprise.risk_tags = JSON.parse(enterprise.risk_tags || '[]');
-    enterprise.risk_points = JSON.parse(enterprise.risk_points || '[]');
-    enterprise.risk_evidence = JSON.parse(enterprise.risk_evidence || '[]');
+    // 解析JSON字段，安全处理null和空字符串
+    const parseJsonSafely = (value) => {
+      if (!value || value === '') return [];
+      try {
+        return JSON.parse(value);
+      } catch (e) {
+        console.warn('JSON解析失败:', value, e);
+        return [];
+      }
+    };
+    
+    enterprise.risk_tags = parseJsonSafely(enterprise.risk_tags);
+    enterprise.risk_points = parseJsonSafely(enterprise.risk_points);
+    enterprise.risk_evidence = parseJsonSafely(enterprise.risk_evidence);
 
     // 获取操作日志
     const [logs] = await db.query(
@@ -160,14 +182,26 @@ export const getRiskEnterpriseById = async (req, res, next) => {
       [id]
     );
 
+    // 安全解析JSON字段
+    const parseJsonSafelyForLog = (value, defaultValue = null) => {
+      if (!value || value === '') return defaultValue;
+      if (typeof value === 'object') return value; // 已经是对象了
+      try {
+        return JSON.parse(value);
+      } catch (e) {
+        console.warn('日志JSON解析失败:', value, e);
+        return defaultValue;
+      }
+    };
+
     res.json({
       enterprise,
       logs: logs.map(log => ({
         ...log,
-        operation_detail: JSON.parse(log.operation_detail || '{}'),
-        before_data: log.before_data ? JSON.parse(log.before_data) : null,
-        after_data: log.after_data ? JSON.parse(log.after_data) : null,
-        changed_fields: JSON.parse(log.changed_fields || '[]')
+        operation_detail: parseJsonSafelyForLog(log.operation_detail, {}),
+        before_data: parseJsonSafelyForLog(log.before_data, null),
+        after_data: parseJsonSafelyForLog(log.after_data, null),
+        changed_fields: parseJsonSafelyForLog(log.changed_fields, [])
       })),
       relations
     });
@@ -206,10 +240,15 @@ export const createRiskEnterprise = async (req, res, next) => {
     }
 
     // 自动使用第一个风险标签作为主要风险标签（如果前端没有提供）
+    // 支持驼峰和下划线命名
+    const riskTags = enterpriseData.riskTags || enterpriseData.risk_tags || [];
     const primaryRiskTag = enterpriseData.primaryRiskTag || 
-                           (enterpriseData.riskTags && enterpriseData.riskTags.length > 0 
-                             ? enterpriseData.riskTags[0] 
-                             : null);
+                           enterpriseData.primary_risk_tag ||
+                           (riskTags.length > 0 ? riskTags[0] : null);
+    
+    // 如果仍然为null，根据名单类型设置默认值
+    const finalPrimaryRiskTag = primaryRiskTag || 
+                                (enterpriseData.listType === '黑名单' || enterpriseData.list_type === '黑名单' ? '虚开发票' : '其他风险');
 
     await db.query(
       `INSERT INTO risk_enterprise_list (
@@ -222,33 +261,33 @@ export const createRiskEnterprise = async (req, res, next) => {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, ?)`,
       [
         id,
-        enterpriseData.enterpriseName,
-        enterpriseData.unifiedCreditCode,
-        enterpriseData.taxpayerId || enterpriseData.unifiedCreditCode,
-        enterpriseData.listType,
-        enterpriseData.listTypeCode,
-        JSON.stringify(enterpriseData.riskTags || []),
-        primaryRiskTag,
-        enterpriseData.riskLevel,
+        enterpriseData.enterpriseName || enterpriseData.enterprise_name,
+        enterpriseData.unifiedCreditCode || enterpriseData.unified_credit_code,
+        enterpriseData.taxpayerId || enterpriseData.taxpayer_id || enterpriseData.unifiedCreditCode || enterpriseData.unified_credit_code,
+        enterpriseData.listType || enterpriseData.list_type,
+        enterpriseData.listTypeCode || enterpriseData.list_type_code,
+        JSON.stringify(riskTags),
+        finalPrimaryRiskTag,
+        enterpriseData.riskLevel || enterpriseData.risk_level,
         riskScore,
-        enterpriseData.legalRepresentative,
-        enterpriseData.registeredCapital,
-        enterpriseData.establishmentDate,
-        enterpriseData.businessStatus,
-        enterpriseData.industryCategory,
-        enterpriseData.registeredAddress,
-        enterpriseData.contactPhone,
-        enterpriseData.riskDescription,
-        JSON.stringify(enterpriseData.riskPoints || []),
-        JSON.stringify(enterpriseData.riskEvidence || []),
-        enterpriseData.impactScope,
+        enterpriseData.legalRepresentative || enterpriseData.legal_representative,
+        enterpriseData.registeredCapital || enterpriseData.registered_capital,
+        enterpriseData.establishmentDate || enterpriseData.establishment_date,
+        enterpriseData.businessStatus || enterpriseData.business_status,
+        enterpriseData.industryCategory || enterpriseData.industry_category,
+        enterpriseData.registeredAddress || enterpriseData.registered_address,
+        enterpriseData.contactPhone || enterpriseData.contact_phone,
+        enterpriseData.riskDescription || enterpriseData.risk_description,
+        JSON.stringify(enterpriseData.riskPoints || enterpriseData.risk_points || []),
+        JSON.stringify(enterpriseData.riskEvidence || enterpriseData.risk_evidence || []),
+        enterpriseData.impactScope || enterpriseData.impact_scope,
         req.user?.username || 'system',
         req.user?.role || 'admin',
         'active',
-        enterpriseData.effectiveDate || new Date(),
-        enterpriseData.expireDate || null,
+        enterpriseData.effectiveDate || enterpriseData.effective_date || new Date(),
+        enterpriseData.expireDate || enterpriseData.expire_date || null,
         true,
-        enterpriseData.dataSource || '人工添加'
+        enterpriseData.dataSource || enterpriseData.data_source || '人工添加'
       ]
     );
 
@@ -262,16 +301,16 @@ export const createRiskEnterprise = async (req, res, next) => {
       [
         logId,
         id,
-        enterpriseData.enterpriseName,
+        enterpriseData.enterpriseName || enterpriseData.enterprise_name,
         '新增',
         JSON.stringify({
           action: 'create',
-          listType: enterpriseData.listType,
-          riskTags: enterpriseData.riskTags || []
+          listType: enterpriseData.listType || enterpriseData.list_type,
+          riskTags: enterpriseData.riskTags || enterpriseData.risk_tags || []
         }),
         req.user?.username || 'system',
         req.user?.role || 'admin',
-        enterpriseData.operationReason || '新增风险企业'
+        enterpriseData.operationReason || enterpriseData.operation_reason || '新增风险企业'
       ]
     );
 
@@ -348,9 +387,9 @@ export const updateRiskEnterprise = async (req, res, next) => {
       updateFields.push('status = ?');
       params.push(updates.status);
     }
-    if (updates.isEnabled !== undefined) {
+    if (updates.isEnabled !== undefined || updates.is_enabled !== undefined) {
       updateFields.push('is_enabled = ?');
-      params.push(updates.isEnabled);
+      params.push(updates.isEnabled !== undefined ? updates.isEnabled : updates.is_enabled);
     }
 
     updateFields.push('updated_by = ?', 'updated_at = NOW()');

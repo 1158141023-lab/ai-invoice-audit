@@ -1,6 +1,6 @@
 export type InvoiceType = '增值税专用发票' | '增值税普通发票' | '电子发票' | '行程单' | '定额发票' | '火车票' | '飞机票'
 
-export type InvoiceStatus = 'pending_review' | 'approved' | 'rejected' | 'exception'
+export type InvoiceStatus = 'pending_review' | 'pending_manual_review' | 'pending_supplement' | 'approved' | 'rejected' | 'exception'
 
 export type AuditResult = 'pass' | 'fail' | 'pending'
 
@@ -21,29 +21,52 @@ export interface User {
 
 export interface Invoice {
   id: string
-  code: string
+  code?: string  // 发票代码（可选，某些发票类型可能没有）
   number: string
   type: InvoiceType
   issueDate: string
   amount: number
   purchaserName: string
+  purchaserTaxId?: string
   sellerName: string
+  sellerTaxId?: string
   category: string
-  imageUrl?: string
+  expenseCategory?: string  // 费用分类（根据开票内容自动匹配）
+  imageUrl?: string  // 发票图片URL
+  fileName?: string  // 原始文件名
+  fileUrl?: string   // 原始文件URL（PDF/OFD等）
   status: InvoiceStatus
   uploadUserId: string
   uploadUserName: string
   uploadTime: string
+  
+  // 初审信息
+  firstReviewUserId?: string  // 初审人ID
+  firstReviewUserName?: string  // 初审人姓名
+  firstReviewTime?: string  // 初审时间
+  firstReviewStatus?: 'approved' | 'rejected' | 'pending_supplement'  // 初审状态
+  
+  // 复审信息
+  secondReviewUserId?: string  // 复审人ID
+  secondReviewUserName?: string  // 复审人姓名
+  secondReviewTime?: string  // 复审时间
+  secondReviewStatus?: 'approved' | 'rejected' | 'pending_supplement'  // 复审状态
+  
   aiReviewTime?: string
+  aiAuditResult?: 'approved' | 'rejected' | 'pending_supplement'  // AI审核结果（用于待人工复审状态）
   manualReviewUserId?: string
   manualReviewUserName?: string
   manualReviewTime?: string
   finalDecision?: AuditResult
   exceptionReasons?: string[]
+  matchedRuleIds?: string[]  // 匹配到的审核规则ID列表
+  triggeredRuleIds?: string[]  // 命中的规则ID列表（导致待补充或拒绝）
+  reviewer?: '系统' | '财务 A'  // 审核人
 }
 
 export interface AuditRule {
   id: string
+  ruleNumber: string                  // 规则编号（唯一标识，格式：001、002、003...）
   name: string
   category: RuleCategory
   description: string
@@ -87,4 +110,32 @@ export interface StatisticsData {
   approvalRate: number
   todayUploaded: number
   todayReviewed: number
+  aiVsManualInconsistent?: number  // AI初审和财务复审结果不一致的数量
+  inconsistentRate?: number  // 不一致率
+}
+
+// 税法规定
+export interface TaxRegulation {
+  id: string
+  code: string                    // 法规编号
+  title: string                   // 法规标题
+  content: string                 // 法规内容
+  category: string                // 分类（如：个人所得税、企业所得税、增值税等）
+  applicableScenarios: string[]   // 适用场景
+  keywords: string[]              // 关键词（用于匹配）
+  effectiveDate: string           // 生效日期
+  source: string                  // 法规来源
+  isActive: boolean               // 是否有效
+}
+
+// 发票拒绝原因（关联税法规定）
+export interface InvoiceRejectionReason {
+  invoiceId: string
+  regulationId: string            // 关联的税法规定ID
+  regulationCode: string          // 法规编号
+  regulationTitle: string         // 法规标题
+  reason: string                  // 拒绝原因
+  details: string                 // 详细说明
+  suggestedAction?: string        // 建议操作
+  createdAt: string
 }

@@ -7,17 +7,16 @@ INSERT INTO users (id, username, password, email, role, status) VALUES
 ('user-001', 'auditor1', '$2b$10$9XKvKxK5kIqZ.yFvqH5pN.fGXb6YvYQYH4J5nCJGQpJ5nCJGQpJ5n', 'auditor1@example.com', 'auditor', 'active'),
 ('user-002', 'operator1', '$2b$10$9XKvKxK5kIqZ.yFvqH5pN.fGXb6YvYQYH4J5nCJGQpJ5nCJGQpJ5n', 'operator1@example.com', 'operator', 'active');
 
--- 2. 插入规则分类
+-- 2. 插入规则分类（8类）
 INSERT INTO rule_categories (id, name, description, sort_order) VALUES
-('cat-001', '基础验证类', '发票基本信息验证规则', 1),
-('cat-002', '金额合规类', '发票金额相关验证规则', 2),
-('cat-003', '发票信息类', '发票详细信息验证规则', 3),
-('cat-004', '业务规则类', '业务场景相关验证规则', 4),
-('cat-005', '合规性控制类', '合规性检查规则', 5),
-('cat-006', '日常生活开支类', '日常开支相关规则', 6),
-('cat-007', '高风险控制类', '高风险场景控制规则', 7),
-('cat-008', '补充材料类', '补充材料要求规则', 8),
-('cat-009', '审批合同类', '审批和合同相关规则', 9);
+('cat-001', '基础合规类规则', '发票主体校验、真伪查验、介质要求等基础合规规则', 1),
+('cat-002', '业务关联性规则', '业务实质、合同关联、审批流程等业务关联性规则', 2),
+('cat-003', '金额控制类规则', '发票金额限制、异常检测、合理性验证等金额控制规则', 3),
+('cat-004', '凭证配套类规则', '支付凭证、合同协议、审批文件等配套资料规则', 4),
+('cat-005', '销售方风险类规则', '销售方信用、经营状态、黑名单管理等风险控制规则', 5),
+('cat-006', '混用与分摊类规则', '费用混用、成本分摊、公私混用等检查规则', 6),
+('cat-007', '税务合规类规则', '税率验证、税额计算、抵扣资格等税务合规规则', 7),
+('cat-008', '行为异常类规则', '异常行为、频繁操作、可疑模式等行为监控规则', 8);
 
 -- 3. 插入审核规则
 INSERT INTO audit_rules (id, category, name, description, rule_type, priority, is_active, conditions, action, created_by) VALUES

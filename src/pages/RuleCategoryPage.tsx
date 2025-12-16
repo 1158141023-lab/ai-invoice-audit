@@ -1,21 +1,73 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { Plus, Edit, Trash2, MoveUp, MoveDown } from 'lucide-react'
-import { mockRuleCategories } from '@/data/mockData'
+import { api } from '@/lib/api'
+
+interface RuleCategory {
+  id: string;
+  name: string;
+  description: string;
+  sort_order: number;
+  rule_count?: number;
+  is_active: boolean;
+  created_at: string;
+}
 
 const RuleCategoryPage = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1)
+  const [categories, setCategories] = useState<RuleCategory[]>([])
   const pageSize = 10
   
+  // 从API加载规则分类数据
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        console.log('📡 正在从API加载规则分类...')
+        const response = await api.ruleCategories.list()
+        console.log('✅ 规则分类数据:', response)
+        
+        if (response.success && response.data) {
+          setCategories(response.data)
+          console.log(`📊 已加载 ${response.data.length} 个规则分类`)
+        } else {
+          console.error('❌ API返回数据格式错误:', response)
+          setCategories([])
+        }
+      } catch (error) {
+        console.error('❌ 加载规则分类失败:', error)
+        setCategories([])
+      }
+    }
+    
+    loadCategories()
+  }, [])
+  
   // 按排序字段排序
-  const allCategories = [...mockRuleCategories].sort((a, b) => a.sortOrder - b.sortOrder)
+  const allCategories = [...categories].sort((a, b) => a.sort_order - b.sort_order)
   
   const totalCount = allCategories.length
-  const categories = allCategories.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const paginatedCategories = allCategories.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  
+  // 删除分类
+  const handleDelete = async (id: string) => {
+    if (confirm('确定要删除该分类吗？')) {
+      try {
+        await api.ruleCategories.delete(id)
+        // 重新加载数据
+        const response = await api.ruleCategories.list()
+        if (response.success && response.data) {
+          setCategories(response.data)
+        }
+      } catch (error) {
+        console.error('删除规则分类失败:', error)
+        alert('删除失败，请稍后重试')
+      }
+    }
+  }
 
   return (
     <div className="p-6 space-y-6">
@@ -34,7 +86,7 @@ const RuleCategoryPage = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-12">排序</TableHead>
+              <TableHead className="w-20 text-center">序号</TableHead>
               <TableHead>分类名称</TableHead>
               <TableHead>描述</TableHead>
               <TableHead className="w-24">规则数量</TableHead>
@@ -45,12 +97,10 @@ const RuleCategoryPage = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {categories.map((category) => (
+            {paginatedCategories.map((category, index) => (
               <TableRow key={category.id}>
-                <TableCell>
-                  <div className="flex items-center gap-1">
-                    <span className="text-sm font-medium text-gray-600">{category.sortOrder}</span>
-                  </div>
+                <TableCell className="text-center">
+                  <span className="text-sm font-medium text-gray-700">{(currentPage - 1) * pageSize + index + 1}</span>
                 </TableCell>
                 <TableCell>
                   <div className="font-medium text-gray-900">{category.name}</div>
@@ -63,20 +113,20 @@ const RuleCategoryPage = () => {
                 <TableCell>
                   <div className="text-center">
                     <Badge variant="outline" className="font-medium">
-                      {category.ruleCount}
+                      {category.rule_count || 0}
                     </Badge>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={category.isActive ? 'success' : 'secondary'}>
-                    {category.isActive ? '启用' : '禁用'}
+                  <Badge variant={category.is_active ? 'success' : 'secondary'}>
+                    {category.is_active ? '启用' : '禁用'}
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <span className="text-sm text-gray-700">{category.createdBy}</span>
+                  <span className="text-sm text-gray-700">-</span>
                 </TableCell>
                 <TableCell>
-                  <span className="text-sm text-gray-600">{category.createdAt}</span>
+                  <span className="text-sm text-gray-600">{category.created_at || '-'}</span>
                 </TableCell>
                 <TableCell>
                   <div className="flex gap-1">
@@ -93,6 +143,7 @@ const RuleCategoryPage = () => {
                       size="sm"
                       title="删除"
                       className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      onClick={() => handleDelete(category.id)}
                     >
                       <Trash2 size={16} />
                     </Button>

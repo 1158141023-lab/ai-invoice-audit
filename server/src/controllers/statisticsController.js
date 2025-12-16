@@ -23,7 +23,33 @@ export const getStatistics = async (req, res, next) => {
       ? parseFloat(((stats.approved / totalReviewed) * 100).toFixed(2))
       : 0;
 
-    res.json(stats);
+    // 计算AI初审和财务复审结果不一致的数量
+    const [inconsistent] = await db.query(`
+      SELECT COUNT(*) as count
+      FROM invoices
+      WHERE ai_audit_result IS NOT NULL 
+        AND second_review_status IS NOT NULL
+        AND ai_audit_result != second_review_status
+    `);
+
+    stats.aiVsManualInconsistent = inconsistent[0].count || 0;
+    
+    // 计算不一致率（基于已完成复审的发票）
+    const [reviewedCount] = await db.query(`
+      SELECT COUNT(*) as count
+      FROM invoices
+      WHERE second_review_status IS NOT NULL
+    `);
+    
+    const totalSecondReviewed = reviewedCount[0].count || 0;
+    stats.inconsistentRate = totalSecondReviewed > 0
+      ? parseFloat(((stats.aiVsManualInconsistent / totalSecondReviewed) * 100).toFixed(2))
+      : 0;
+
+    res.json({
+      success: true,
+      data: stats
+    });
   } catch (error) {
     next(error);
   }

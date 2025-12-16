@@ -11,6 +11,9 @@ import authRoutes from './routes/authRoutes.js';
 import invoiceRoutes from './routes/invoiceRoutes.js';
 import statisticsRoutes from './routes/statisticsRoutes.js';
 import riskEnterpriseRoutes from './routes/riskEnterpriseRoutes.js';
+import ruleCategoryRoutes from './routes/ruleCategoryRoutes.js';
+import auditRuleRoutes from './routes/auditRuleRoutes.js';
+import expenseCategoryRoutes from './routes/expenseCategoryRoutes.js';
 
 dotenv.config();
 
@@ -20,7 +23,7 @@ const PORT = process.env.PORT || 3001;
 // 中间件
 app.use(helmet());
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:3000',
+  origin: ['http://localhost:3000', 'http://127.0.0.1:3000', /^http:\/\/127\.0\.0\.1:\d+$/],
   credentials: true
 }));
 app.use(morgan('dev'));
@@ -37,6 +40,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/statistics', statisticsRoutes);
 app.use('/api/risk-enterprises', riskEnterpriseRoutes);
+app.use('/api/rule-categories', ruleCategoryRoutes);
+app.use('/api/audit-rules', auditRuleRoutes);
+app.use('/api/expense-categories', expenseCategoryRoutes);
 
 // 错误处理
 app.use(notFoundHandler);

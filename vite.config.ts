@@ -13,5 +13,21 @@ export default defineConfig({
   server: {
     port: 3000,
     open: true,
+    proxy: {
+      // 百度OCR OAuth代理
+      '/baidu-oauth': {
+        target: 'https://aip.baidubce.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/baidu-oauth/, '/oauth/2.0'),
+        secure: true
+      },
+      // 百度OCR API代理
+      '/baidu-ocr': {
+        target: 'https://aip.baidubce.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/baidu-ocr/, '/rest/2.0/ocr/v1'),
+        secure: true
+      }
+    }
   },
 })
