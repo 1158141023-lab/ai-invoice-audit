@@ -15,6 +15,11 @@ export type InvoiceCollectionType =
   | 'input'        // 进项发票
   | 'output'       // 销项发票
 
+export type InvoiceCollectionPeriod =
+  | 'week'
+  | 'month'
+  | 'quarter'
+
 // 企业信息
 export interface Enterprise {
   id: string
@@ -22,6 +27,7 @@ export interface Enterprise {
   taxId: string
   organization?: string    // 机构
   entity?: string          // 主体
+  invoiceCollectionEnabled?: boolean
   status: 'active' | 'inactive'
   industryType?: string
   address?: string
@@ -38,6 +44,7 @@ export interface InvoiceCollectionTask {
   enterpriseName: string
   enterpriseTaxId: string
   collectionType: InvoiceCollectionType
+  collectionPeriod?: InvoiceCollectionPeriod
   startDate: string
   endDate: string
   status: CollectionTaskStatus

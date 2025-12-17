@@ -438,7 +438,6 @@ const InvoiceCollectionPage = () => {
               <TableHead className="px-2 py-2 whitespace-nowrap">类型</TableHead>
               <TableHead className="px-2 py-2 whitespace-nowrap">时间范围</TableHead>
               <TableHead className="px-2 py-2 whitespace-nowrap">发票数</TableHead>
-              <TableHead className="px-2 py-2 text-right whitespace-nowrap">处理数</TableHead>
               <TableHead className="px-2 py-2 text-right whitespace-nowrap">成功数</TableHead>
               <TableHead className="px-2 py-2 text-right whitespace-nowrap">失败数</TableHead>
               <TableHead className="px-2 py-2 whitespace-nowrap">状态</TableHead>
@@ -451,7 +450,7 @@ const InvoiceCollectionPage = () => {
           <TableBody>
             {paginatedTasks.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={14} className="text-center py-12">
+                <TableCell colSpan={13} className="text-center py-12">
                   <div className="text-gray-500">
                     {tasks.length === 0 ? '暂无采集任务，点击"新建采集任务"开始' : '暂无符合条件的任务'}
                   </div>
@@ -480,13 +479,6 @@ const InvoiceCollectionPage = () => {
                       >
                         {task.totalCount}
                       </button>
-                    ) : (
-                      <span className="text-xs text-gray-400">-</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="px-2 py-2 text-right whitespace-nowrap">
-                    {task.totalCount !== undefined ? (
-                      <span className="text-xs font-medium">{task.totalCount}</span>
                     ) : (
                       <span className="text-xs text-gray-400">-</span>
                     )}

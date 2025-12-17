@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/Dialog'
 import { generateTaskCode } from '@/utils/taskCodeGenerator'
-import type { Enterprise, InvoiceCollectionType } from '@/types/invoiceCollection'
+import type { Enterprise, InvoiceCollectionPeriod, InvoiceCollectionType } from '@/types/invoiceCollection'
 
 // 模拟企业数据
 const mockEnterprises: Enterprise[] = [
@@ -14,6 +14,7 @@ const mockEnterprises: Enterprise[] = [
     taxId: '91110108MA01234567',
     organization: '华北区',
     entity: '科技公司',
+    invoiceCollectionEnabled: true,
     status: 'active',
     industryType: '软件和信息技术服务业',
     createdAt: '2024-01-01',
@@ -24,6 +25,7 @@ const mockEnterprises: Enterprise[] = [
     taxId: '91310115MA01234568',
     organization: '华东区',
     entity: '贸易公司',
+    invoiceCollectionEnabled: false,
     status: 'active',
     industryType: '批发业',
     createdAt: '2024-01-15',
@@ -34,6 +36,7 @@ const mockEnterprises: Enterprise[] = [
     taxId: '91440101MA01234569',
     organization: '华南区',
     entity: '制造企业',
+    invoiceCollectionEnabled: true,
     status: 'active',
     industryType: '通用设备制造业',
     createdAt: '2024-02-01',
@@ -44,6 +47,7 @@ const mockEnterprises: Enterprise[] = [
     taxId: '91440300MA01234570',
     organization: '华南区',
     entity: '制造企业',
+    invoiceCollectionEnabled: true,
     status: 'active',
     industryType: '计算机、通信和其他电子设备制造业',
     createdAt: '2024-02-15',
@@ -54,6 +58,7 @@ const mockEnterprises: Enterprise[] = [
     taxId: '91330100MA01234571',
     organization: '华东区',
     entity: '科技公司',
+    invoiceCollectionEnabled: false,
     status: 'active',
     industryType: '互联网和相关服务',
     createdAt: '2024-03-01',
@@ -64,6 +69,7 @@ const mockEnterprises: Enterprise[] = [
     taxId: '91510100MA01234572',
     organization: '西南区',
     entity: '贸易公司',
+    invoiceCollectionEnabled: true,
     status: 'active',
     industryType: '零售业',
     createdAt: '2024-03-15',
@@ -74,6 +80,7 @@ const mockEnterprises: Enterprise[] = [
     taxId: '91420100MA01234573',
     organization: '华中区',
     entity: '制造企业',
+    invoiceCollectionEnabled: false,
     status: 'active',
     industryType: '化学原料和化学制品制造业',
     createdAt: '2024-04-01',
@@ -84,6 +91,7 @@ const mockEnterprises: Enterprise[] = [
     taxId: '91120100MA01234574',
     organization: '华北区',
     entity: '服务企业',
+    invoiceCollectionEnabled: true,
     status: 'active',
     industryType: '道路运输业',
     createdAt: '2024-04-15',
@@ -96,6 +104,8 @@ interface InvoiceCollectionDialogProps {
   onSuccess?: (createdTasks: any[]) => void
 }
 
+const DEFAULT_INVOICE_COLLECTION_ENABLED_FILTER = 'yes'
+
 const InvoiceCollectionDialog: React.FC<InvoiceCollectionDialogProps> = ({
   open,
   onOpenChange,
@@ -106,6 +116,7 @@ const InvoiceCollectionDialog: React.FC<InvoiceCollectionDialogProps> = ({
 
   const [formData, setFormData] = useState({
     collectionType: 'input' as InvoiceCollectionType,
+    collectionPeriod: 'month' as InvoiceCollectionPeriod,
     startDate: '',
     endDate: '',
   })
@@ -117,6 +128,7 @@ const InvoiceCollectionDialog: React.FC<InvoiceCollectionDialogProps> = ({
   const [filters, setFilters] = useState({
     organization: '',  // 机构
     entity: '',        // 主体
+    invoiceCollectionEnabled: DEFAULT_INVOICE_COLLECTION_ENABLED_FILTER,
     search: '',        // 搜索关键词
   })
 
@@ -149,6 +161,16 @@ const InvoiceCollectionDialog: React.FC<InvoiceCollectionDialogProps> = ({
       // 主体筛选
       if (filters.entity && enterprise.entity !== filters.entity) {
         return false
+      }
+      // 是否开启发票归集功能筛选
+      if (filters.invoiceCollectionEnabled) {
+        const enabled = !!enterprise.invoiceCollectionEnabled
+        if (filters.invoiceCollectionEnabled === 'yes' && !enabled) {
+          return false
+        }
+        if (filters.invoiceCollectionEnabled === 'no' && enabled) {
+          return false
+        }
       }
       // 搜索筛选（企业名称或税号）
       if (filters.search) {
@@ -216,12 +238,13 @@ const InvoiceCollectionDialog: React.FC<InvoiceCollectionDialogProps> = ({
     setFilters({
       organization: '',
       entity: '',
+      invoiceCollectionEnabled: DEFAULT_INVOICE_COLLECTION_ENABLED_FILTER,
       search: '',
     })
   }
 
   // 检查是否有筛选条件
-  const hasActiveFilters = filters.organization || filters.entity || filters.search
+  const hasActiveFilters = filters.organization || filters.entity || (filters.invoiceCollectionEnabled !== DEFAULT_INVOICE_COLLECTION_ENABLED_FILTER) || filters.search
 
   const validateForm = () => {
     if (selectedEnterpriseIds.length === 0) {
@@ -276,6 +299,7 @@ const InvoiceCollectionDialog: React.FC<InvoiceCollectionDialogProps> = ({
       // 重置表单
       setFormData({
         collectionType: 'input',
+        collectionPeriod: 'month',
         startDate: '',
         endDate: '',
       })
@@ -363,6 +387,21 @@ const InvoiceCollectionDialog: React.FC<InvoiceCollectionDialogProps> = ({
                 <h3 className="text-sm font-semibold text-gray-900 border-b pb-2">
                   采集时间范围 <span className="text-red-500">*</span>
                 </h3>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    采集周期
+                  </label>
+                  <select
+                    value={formData.collectionPeriod}
+                    onChange={(e) => setFormData({ ...formData, collectionPeriod: e.target.value as InvoiceCollectionPeriod })}
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  >
+                    <option value="week">周</option>
+                    <option value="month">月</option>
+                    <option value="quarter">季</option>
+                  </select>
+                </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
@@ -425,7 +464,7 @@ const InvoiceCollectionDialog: React.FC<InvoiceCollectionDialogProps> = ({
                     )}
                   </div>
                   
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-4 gap-3">
                     {/* 机构筛选 */}
                     <div>
                       <label className="block text-xs text-gray-600 mb-1">机构</label>
@@ -459,6 +498,23 @@ const InvoiceCollectionDialog: React.FC<InvoiceCollectionDialogProps> = ({
                         {entities.map(ent => (
                           <option key={ent} value={ent}>{ent}</option>
                         ))}
+                      </select>
+                    </div>
+
+                    {/* 是否开启发票归集功能 */}
+                    <div>
+                      <label className="block text-xs text-gray-600 mb-1">是否开启发票归集功能</label>
+                      <select
+                        value={filters.invoiceCollectionEnabled}
+                        onChange={(e) => {
+                          setFilters({ ...filters, invoiceCollectionEnabled: e.target.value })
+                          setCurrentPage(1)
+                        }}
+                        className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                      >
+                        <option value="">全部</option>
+                        <option value="yes">是</option>
+                        <option value="no">否</option>
                       </select>
                     </div>
 

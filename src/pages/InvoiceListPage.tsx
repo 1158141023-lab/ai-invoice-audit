@@ -355,33 +355,32 @@ const InvoiceListPage = () => {
       </div>
 
       <div className="bg-white rounded-lg border overflow-x-auto">
-        <Table className="min-w-[1820px]">
+        <Table className="min-w-max">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[150px] sticky left-0 bg-white z-20 shadow-[2px_0_4px_rgba(0,0,0,0.08)]">购方名称</TableHead>
-              <TableHead className="w-[180px]">购方税号</TableHead>
-              <TableHead className="w-[110px]">发票代码</TableHead>
-              <TableHead className="w-[110px]">发票号码</TableHead>
-              <TableHead className="w-[150px]">销方名称</TableHead>
-              <TableHead className="w-[180px]">销方税号</TableHead>
-              <TableHead className="w-[150px]">开票内容</TableHead>
-              <TableHead className="w-[130px]">费用分类</TableHead>
-              <TableHead className="w-[100px]">开票时间</TableHead>
-              <TableHead className="w-[100px]">金额</TableHead>
-              <TableHead className="w-[120px] sticky right-[620px] bg-white z-20 shadow-[-2px_0_4px_rgba(0,0,0,0.08)]">命中规则</TableHead>
-              <TableHead className="w-[110px] sticky right-[510px] bg-white z-20">AI审核结果</TableHead>
-              <TableHead className="w-[90px] sticky right-[420px] bg-white z-20">初审人</TableHead>
-              <TableHead className="w-[100px] sticky right-[320px] bg-white z-20">初审状态</TableHead>
-              <TableHead className="w-[90px] sticky right-[230px] bg-white z-20">复审人</TableHead>
-              <TableHead className="w-[100px] sticky right-[130px] bg-white z-20">复审状态</TableHead>
-              <TableHead className="w-[90px] sticky right-[40px] bg-white z-20">审核状态</TableHead>
-              <TableHead className="w-[40px] sticky right-0 bg-white z-20">操作</TableHead>
+              <TableHead className="w-[150px] whitespace-nowrap sticky left-0 bg-white z-30 shadow-[2px_0_4px_rgba(0,0,0,0.06)]">购方名称</TableHead>
+              <TableHead className="w-[180px] whitespace-nowrap sticky left-[150px] bg-white z-30 shadow-[2px_0_4px_rgba(0,0,0,0.06)]">购方税号</TableHead>
+              <TableHead className="w-[110px] whitespace-nowrap">发票代码</TableHead>
+              <TableHead className="w-[110px] whitespace-nowrap">发票号码</TableHead>
+              <TableHead className="w-[150px] whitespace-nowrap">销方名称</TableHead>
+              <TableHead className="w-[180px] whitespace-nowrap">销方税号</TableHead>
+              <TableHead className="w-[150px] whitespace-nowrap">开票内容</TableHead>
+              <TableHead className="w-[130px] whitespace-nowrap">费用分类</TableHead>
+              <TableHead className="w-[100px] whitespace-nowrap">开票时间</TableHead>
+              <TableHead className="w-[100px] whitespace-nowrap">金额</TableHead>
+              <TableHead className="w-[120px] whitespace-nowrap">命中规则</TableHead>
+              <TableHead className="w-[110px] whitespace-nowrap">AI审核结果</TableHead>
+              <TableHead className="w-[90px] whitespace-nowrap">初审人</TableHead>
+              <TableHead className="w-[100px] whitespace-nowrap">初审状态</TableHead>
+              <TableHead className="w-[90px] whitespace-nowrap">复审人</TableHead>
+              <TableHead className="w-[100px] whitespace-nowrap sticky right-[120px] bg-white z-30 shadow-[-2px_0_4px_rgba(0,0,0,0.06)]">复审状态</TableHead>
+              <TableHead className="w-[120px] whitespace-nowrap sticky right-0 bg-white z-30">操作</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {paginatedInvoices.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={18} className="text-center py-12">
+                <TableCell colSpan={17} className="text-center py-12">
                   <div className="flex flex-col items-center gap-4">
                     <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center">
                       <UploadIcon className="text-gray-400" size={40} />
@@ -408,8 +407,8 @@ const InvoiceListPage = () => {
             ) : (
               paginatedInvoices.map((invoice) => (
               <TableRow key={invoice.id}>
-                <TableCell className="font-medium w-[150px] sticky left-0 bg-white z-10 shadow-[2px_0_4px_rgba(0,0,0,0.08)]">{invoice.purchaserName || '-'}</TableCell>
-                <TableCell className="text-sm w-[180px]">{invoice.purchaserTaxId || '-'}</TableCell>
+                <TableCell className="font-medium w-[150px] sticky left-0 bg-white z-20 shadow-[2px_0_4px_rgba(0,0,0,0.06)]">{invoice.purchaserName || '-'}</TableCell>
+                <TableCell className="text-sm w-[180px] sticky left-[150px] bg-white z-20 shadow-[2px_0_4px_rgba(0,0,0,0.06)]">{invoice.purchaserTaxId || '-'}</TableCell>
                 <TableCell className="w-[110px]">{invoice.code || '-'}</TableCell>
                 <TableCell className="w-[110px]">{invoice.number}</TableCell>
                 <TableCell className="w-[150px]">{invoice.sellerName || '-'}</TableCell>
@@ -426,7 +425,7 @@ const InvoiceListPage = () => {
                 </TableCell>
                 <TableCell className="text-sm w-[100px] whitespace-nowrap">{invoice.issueDate}</TableCell>
                 <TableCell className="font-medium w-[100px] whitespace-nowrap">{formatCurrency(invoice.amount)}</TableCell>
-                <TableCell className="w-[120px] sticky right-[620px] bg-white z-10 shadow-[-2px_0_4px_rgba(0,0,0,0.08)]">
+                <TableCell className="w-[120px]">
                   {(() => {
                     // 审核通过的发票不显示命中规则
                     if (invoice.status === 'approved') {
@@ -463,7 +462,7 @@ const InvoiceListPage = () => {
                     return <span className="text-xs text-gray-400">-</span>
                   })()}
                 </TableCell>
-                <TableCell className="w-[110px] sticky right-[510px] bg-white z-10">
+                <TableCell className="w-[110px]">
                   {invoice.status === 'pending_manual_review' && invoice.aiAuditResult ? (
                     <Badge variant={
                       invoice.aiAuditResult === 'approved' ? 'success' :
@@ -476,10 +475,10 @@ const InvoiceListPage = () => {
                     <span className="text-xs text-gray-400">-</span>
                   )}
                 </TableCell>
-                <TableCell className="w-[90px] sticky right-[420px] bg-white z-10">
+                <TableCell className="w-[90px]">
                   {invoice.firstReviewUserName || '-'}
                 </TableCell>
-                <TableCell className="w-[100px] sticky right-[320px] bg-white z-10">
+                <TableCell className="w-[100px]">
                   {invoice.firstReviewStatus ? (
                     <Badge variant={
                       invoice.firstReviewStatus === 'approved' ? 'success' :
@@ -493,10 +492,10 @@ const InvoiceListPage = () => {
                     <span className="text-xs text-gray-400">-</span>
                   )}
                 </TableCell>
-                <TableCell className="w-[90px] sticky right-[230px] bg-white z-10">
+                <TableCell className="w-[90px]">
                   {invoice.secondReviewUserName || '-'}
                 </TableCell>
-                <TableCell className="w-[100px] sticky right-[130px] bg-white z-10">
+                <TableCell className="w-[100px] sticky right-[120px] bg-white z-20 shadow-[-2px_0_4px_rgba(0,0,0,0.06)]">
                   {invoice.secondReviewStatus ? (
                     <Badge variant={
                       invoice.secondReviewStatus === 'approved' ? 'success' :
@@ -509,22 +508,7 @@ const InvoiceListPage = () => {
                     <span className="text-xs text-gray-400">-</span>
                   )}
                 </TableCell>
-                <TableCell className="w-[90px] sticky right-[40px] bg-white z-10">
-                  <Badge variant={
-                    invoice.status === 'approved' ? 'success' :
-                    invoice.status === 'rejected' ? 'destructive' :
-                    invoice.status === 'pending_manual_review' ? 'default' :
-                    invoice.status === 'pending_supplement' ? 'warning' :
-                    invoice.status === 'exception' ? 'warning' : 'default'
-                  }>
-                    {invoice.status === 'approved' ? '通过' :
-                     invoice.status === 'rejected' ? '拒绝' :
-                     invoice.status === 'pending_manual_review' ? '待人工复审' :
-                     invoice.status === 'pending_supplement' ? '待补充' :
-                     invoice.status === 'exception' ? '异常' : '待初审'}
-                  </Badge>
-                </TableCell>
-                <TableCell className="w-[40px] sticky right-0 bg-white z-10">
+                <TableCell className="w-[120px] sticky right-0 bg-white z-20">
                   <div className="flex items-center gap-1 whitespace-nowrap">
                     <Button 
                       variant="ghost" 
