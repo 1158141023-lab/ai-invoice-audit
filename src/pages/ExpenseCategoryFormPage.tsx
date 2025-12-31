@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
+import { api } from '@/lib/api';
 
 const ExpenseCategoryFormPage: React.FC = () => {
   const navigate = useNavigate();
@@ -14,8 +15,8 @@ const ExpenseCategoryFormPage: React.FC = () => {
   // 表单数据
   const [formData, setFormData] = useState({
     name: '',
-    code: '',
     description: '',
+    industry: ['通用'],
     isActive: true,
   });
 
@@ -32,22 +33,17 @@ const ExpenseCategoryFormPage: React.FC = () => {
   const loadCategoryData = async () => {
     try {
       setLoading(true);
-      const stored = localStorage.getItem('expenseCategories');
-      if (stored) {
-        const categories = JSON.parse(stored);
-        const category = categories.find((c: any) => c.id === id);
-        if (category) {
-          setFormData({
-            name: category.name,
-            code: category.code,
-            description: category.description,
-            isActive: category.isActive,
-          });
-        } else {
-          setError('未找到该费用分类');
-        }
+      const response = await api.expenseCategories.get(id!);
+      if (response.success && response.data) {
+        const category = response.data;
+        setFormData({
+          name: category.name,
+          description: category.description,
+          industry: Array.isArray(category.industry) ? category.industry : ['通用'],
+          isActive: category.is_active,
+        });
       } else {
-        setError('未找到费用分类数据');
+        setError('未找到该费用分类');
       }
     } catch (error) {
       console.error('加载分类失败:', error);
@@ -61,14 +57,6 @@ const ExpenseCategoryFormPage: React.FC = () => {
   const validateForm = () => {
     if (!formData.name.trim()) {
       setError('请输入分类名称');
-      return false;
-    }
-    if (!formData.code.trim()) {
-      setError('请输入分类编码');
-      return false;
-    }
-    if (!/^[A-Z_]+$/.test(formData.code)) {
-      setError('分类编码只能包含大写字母和下划线');
       return false;
     }
     if (!formData.description.trim()) {
@@ -90,38 +78,22 @@ const ExpenseCategoryFormPage: React.FC = () => {
     try {
       setLoading(true);
       
-      const stored = localStorage.getItem('expenseCategories');
-      let categories = stored ? JSON.parse(stored) : [];
+      const submitData = {
+        name: formData.name,
+        description: formData.description,
+        industry: formData.industry,
+        is_active: formData.isActive,
+      };
       
       if (isEditMode) {
         // 更新现有分类
-        const index = categories.findIndex((c: any) => c.id === id);
-        if (index !== -1) {
-          categories[index] = {
-            ...categories[index],
-            ...formData,
-            updatedAt: new Date().toISOString().slice(0, 10),
-          };
-        } else {
-          throw new Error('未找到要更新的分类');
-        }
-        console.log('更新费用分类:', formData);
+        await api.expenseCategories.update(id!, submitData);
+        console.log('更新费用分类:', submitData);
       } else {
         // 创建新分类
-        const newCategory = {
-          id: 'cat_' + Date.now(),
-          ...formData,
-          sortOrder: categories.length > 0 ? Math.max(...categories.map((c: any) => c.sortOrder)) + 10 : 10,
-          usageCount: 0,
-          createdBy: '管理员',
-          createdAt: new Date().toISOString().slice(0, 10),
-        };
-        categories.push(newCategory);
-        console.log('创建费用分类:', newCategory);
+        await api.expenseCategories.create(submitData);
+        console.log('创建费用分类:', submitData);
       }
-      
-      // 保存到 localStorage
-      localStorage.setItem('expenseCategories', JSON.stringify(categories));
 
       navigate('/expense-categories');
     } catch (error: any) {
@@ -190,21 +162,6 @@ const ExpenseCategoryFormPage: React.FC = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  分类编码 <span className="text-red-500">*</span>
-                </label>
-                <Input
-                  value={formData.code}
-                  onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                  placeholder="请输入分类编码，如：OFFICE（大写字母和下划线）"
-                  required
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  编码用于系统内部识别，只能包含大写字母和下划线
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
                   分类描述 <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -215,6 +172,47 @@ const ExpenseCategoryFormPage: React.FC = () => {
                   placeholder="详细描述该分类的用途和适用范围..."
                   required
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  适用行业 <span className="text-red-500">*</span>
+                </label>
+                <div className="space-y-2 p-3 border border-gray-300 rounded-lg">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.industry.includes('通用')}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setFormData({ ...formData, industry: [...formData.industry, '通用'] });
+                        } else {
+                          setFormData({ ...formData, industry: formData.industry.filter(i => i !== '通用') });
+                        }
+                      }}
+                      className="w-4 h-4 rounded border-gray-300"
+                    />
+                    <span className="text-sm text-gray-700">通用</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.industry.includes('直播')}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setFormData({ ...formData, industry: [...formData.industry, '直播'] });
+                        } else {
+                          setFormData({ ...formData, industry: formData.industry.filter(i => i !== '直播') });
+                        }
+                      }}
+                      className="w-4 h-4 rounded border-gray-300"
+                    />
+                    <span className="text-sm text-gray-700">直播</span>
+                  </label>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  可选择多个适用行业类型
+                </p>
               </div>
             </div>
           </Card>

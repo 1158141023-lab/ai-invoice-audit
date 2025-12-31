@@ -330,11 +330,11 @@ const InvoiceContentRiskPage = () => {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-16 min-w-16 text-center whitespace-nowrap">序号</TableHead>
-                <TableHead>项目类别</TableHead>
-                <TableHead>关键词</TableHead>
+                <TableHead className="whitespace-nowrap">项目类别</TableHead>
+                <TableHead className="whitespace-nowrap">关键词</TableHead>
                 <TableHead className="whitespace-nowrap">风险等级</TableHead>
-                <TableHead>风险类别</TableHead>
-                <TableHead>风险描述</TableHead>
+                <TableHead className="whitespace-nowrap">风险类别</TableHead>
+                <TableHead className="whitespace-nowrap">风险描述</TableHead>
                 <TableHead className="whitespace-nowrap">处理动作</TableHead>
                 <TableHead className="whitespace-nowrap">状态</TableHead>
                 <TableHead className="whitespace-nowrap">添加时间</TableHead>

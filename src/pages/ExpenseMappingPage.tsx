@@ -202,7 +202,7 @@ const ExpenseMappingPage = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input
               type="text"
-              placeholder="搜索发票内容、税收分类编码、费用分类、会计科目..."
+              placeholder="搜索发票内容、商品和服务分类简称、费用分类、会计科目..."
               className="w-full h-10 pl-10 pr-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
@@ -230,7 +230,7 @@ const ExpenseMappingPage = () => {
           <TableHeader>
             <TableRow>
               <TableHead className="w-32">发票内容</TableHead>
-              <TableHead className="w-32">税收分类编码</TableHead>
+              <TableHead className="w-48 whitespace-nowrap">商品和服务分类简称</TableHead>
               <TableHead className="w-36">费用分类</TableHead>
               <TableHead className="w-28">费用类型</TableHead>
               <TableHead className="w-48">会计科目</TableHead>

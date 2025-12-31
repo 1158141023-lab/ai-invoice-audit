@@ -4,14 +4,20 @@ import pool from '../config/database.js';
 export const getAllExpenseCategories = async (req, res) => {
   try {
     const [categories] = await pool.query(
-      `SELECT id, name, description, usage_count, is_active, sort_order, created_by, created_at, updated_at
+      `SELECT id, name, description, industry, usage_count, is_active, sort_order, created_by, created_at, updated_at
        FROM expense_categories
        ORDER BY sort_order ASC`
     );
 
+    // 将industry字段从JSON字符串解析为数组
+    const parsedCategories = categories.map(cat => ({
+      ...cat,
+      industry: cat.industry ? JSON.parse(cat.industry) : ['通用']
+    }));
+
     res.json({
       success: true,
-      data: categories
+      data: parsedCategories
     });
   } catch (error) {
     console.error('获取费用分类失败:', error);
@@ -47,10 +53,49 @@ export const getActiveExpenseCategories = async (req, res) => {
   }
 };
 
+// 获取单个费用分类
+export const getExpenseCategoryById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [categories] = await pool.query(
+      `SELECT id, name, description, industry, usage_count, is_active, sort_order, created_by, created_at, updated_at
+       FROM expense_categories
+       WHERE id = ?`,
+      [id]
+    );
+
+    if (categories.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: '费用分类不存在'
+      });
+    }
+
+    // 将industry字段从JSON字符串解析为数组
+    const category = {
+      ...categories[0],
+      industry: categories[0].industry ? JSON.parse(categories[0].industry) : ['通用']
+    };
+
+    res.json({
+      success: true,
+      data: category
+    });
+  } catch (error) {
+    console.error('获取费用分类失败:', error);
+    res.status(500).json({
+      success: false,
+      message: '获取费用分类失败',
+      error: error.message
+    });
+  }
+};
+
 // 创建费用分类
 export const createExpenseCategory = async (req, res) => {
   try {
-    const { id, name, description, sort_order, created_by } = req.body;
+    const { id, name, description, industry, sort_order, created_by } = req.body;
 
     if (!name) {
       return res.status(400).json({
@@ -59,10 +104,13 @@ export const createExpenseCategory = async (req, res) => {
       });
     }
 
+    // 将industry数组转换为JSON字符串存储
+    const industryJson = Array.isArray(industry) ? JSON.stringify(industry) : '["通用"]';
+
     await pool.query(
-      `INSERT INTO expense_categories (id, name, description, sort_order, created_by)
-       VALUES (?, ?, ?, ?, ?)`,
-      [id, name, description || null, sort_order || 0, created_by || null]
+      `INSERT INTO expense_categories (id, name, description, industry, sort_order, created_by)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [id, name, description || null, industryJson, sort_order || 0, created_by || null]
     );
 
     res.status(201).json({
@@ -92,7 +140,7 @@ export const createExpenseCategory = async (req, res) => {
 export const updateExpenseCategory = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, description, is_active, sort_order } = req.body;
+    const { name, description, industry, is_active, sort_order } = req.body;
 
     const updates = [];
     const values = [];
@@ -104,6 +152,11 @@ export const updateExpenseCategory = async (req, res) => {
     if (description !== undefined) {
       updates.push('description = ?');
       values.push(description);
+    }
+    if (industry !== undefined) {
+      updates.push('industry = ?');
+      // 将industry数组转换为JSON字符串存储
+      values.push(Array.isArray(industry) ? JSON.stringify(industry) : industry);
     }
     if (is_active !== undefined) {
       updates.push('is_active = ?');

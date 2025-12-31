@@ -84,13 +84,14 @@ const ExpenseCategoryPage = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>分类名称</TableHead>
-              <TableHead>描述</TableHead>
-              <TableHead className="w-24">使用次数</TableHead>
-              <TableHead className="w-20">状态</TableHead>
-              <TableHead className="w-24">创建人</TableHead>
-              <TableHead className="w-32">创建时间</TableHead>
-              <TableHead className="w-32">操作</TableHead>
+              <TableHead className="whitespace-nowrap">分类名称</TableHead>
+              <TableHead className="whitespace-nowrap">描述</TableHead>
+              <TableHead className="w-20 whitespace-nowrap">适用行业</TableHead>
+              <TableHead className="w-24 whitespace-nowrap">使用次数</TableHead>
+              <TableHead className="w-20 whitespace-nowrap">状态</TableHead>
+              <TableHead className="w-24 whitespace-nowrap">创建人</TableHead>
+              <TableHead className="w-32 whitespace-nowrap">创建时间</TableHead>
+              <TableHead className="w-32 whitespace-nowrap">操作</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -102,6 +103,19 @@ const ExpenseCategoryPage = () => {
                 <TableCell>
                   <div className="text-sm text-gray-600 max-w-md truncate">
                     {category.description}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex gap-1 whitespace-nowrap">
+                    {Array.isArray(category.industry) ? (
+                      category.industry.map((ind, idx) => (
+                        <Badge key={idx} variant={ind === '直播' ? 'default' : 'secondary'}>
+                          {ind}
+                        </Badge>
+                      ))
+                    ) : (
+                      <Badge variant="secondary">通用</Badge>
+                    )}
                   </div>
                 </TableCell>
                 <TableCell>

@@ -2,6 +2,7 @@ import express from 'express';
 import {
   getAllExpenseCategories,
   getActiveExpenseCategories,
+  getExpenseCategoryById,
   createExpenseCategory,
   updateExpenseCategory,
   deleteExpenseCategory
@@ -14,6 +15,9 @@ router.get('/', getAllExpenseCategories);
 
 // 获取启用的费用分类
 router.get('/active', getActiveExpenseCategories);
+
+// 获取单个费用分类
+router.get('/:id', getExpenseCategoryById);
 
 // 创建费用分类
 router.post('/', createExpenseCategory);

@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { 
   LayoutDashboard, Upload, FileText, AlertCircle, Settings, Users, 
-  History, BarChart3, Menu, X, Search, Bell, User, LogOut,
+  History, BarChart3, Menu, ChevronLeft, Search, Bell, User, LogOut,
   Folder, Shield, UserCog, UserCheck, Tag, FileSpreadsheet, BookOpen, Database,
-  ExternalLink, CheckCircle, XCircle, AlertOctagon, AlertTriangle, ListChecks
+  ExternalLink, CheckCircle, XCircle, AlertOctagon, AlertTriangle, ListChecks, FolderOpen
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useETaxStore } from '@/store/etaxStore'
@@ -60,6 +60,18 @@ const DashboardLayout = () => {
       ],
     },
     {
+      label: '材料归档库',
+      icon: FolderOpen,
+      path: '/materials',
+      exact: true
+    },
+    {
+      label: '费用抵扣详情',
+      icon: FileSpreadsheet,
+      path: '/studio-tax-deductions',
+      exact: true
+    },
+    {
       label: '用户权限管理',
       icon: Users,
       children: [
@@ -108,9 +120,9 @@ const DashboardLayout = () => {
             onClick={() => setCollapsed(!collapsed)}
             className="p-2 hover:bg-gray-100 rounded-md"
           >
-            {collapsed ? <Menu size={20} /> : <X size={20} />}
+            {collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
           </button>
-          <h1 className="text-xl font-bold text-primary">自动化审核</h1>
+          <h1 className="text-xl font-bold text-primary">云票</h1>
         </div>
 
         <div className="flex-1 max-w-md mx-8">

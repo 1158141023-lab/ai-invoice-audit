@@ -42,7 +42,7 @@ const RuleConfigPage = () => {
   const [searchRuleName, setSearchRuleName] = useState(storedFilters.searchRuleName)
   const [ruleCategories, setRuleCategories] = useState<string[]>([])
   
-  const { rules, initRules, deleteRule, auditRule, clearRules } = useRuleStore();
+  const { rules, initRules, deleteRule, auditRule } = useRuleStore();
   const { user } = useAuthStore();
 
   // 初始化规则数据和分类选项
@@ -188,14 +188,6 @@ const RuleConfigPage = () => {
     console.error('  建议重置规则数据修复此问题')
   }
   
-  // 清空所有规则
-  const handleClearRules = () => {
-    if (window.confirm('确定要清空所有审核规则吗？\n\n⚠️ 此操作将删除所有规则且无法恢复！')) {
-      clearRules()
-      alert('✅ 所有审核规则已清空！')
-    }
-  }
-  
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -204,16 +196,6 @@ const RuleConfigPage = () => {
           <p className="text-gray-600 mt-1">管理发票审核规则</p>
         </div>
         <div className="flex gap-2">
-          {rules.length > 0 && (
-            <Button 
-              variant="outline" 
-              onClick={handleClearRules}
-              className="border-red-500 text-red-700 hover:bg-red-50"
-            >
-              <Trash2 size={18} className="mr-2" />
-              清空所有规则
-            </Button>
-          )}
           <Button onClick={() => navigate('/rules/new')}>
             <Plus size={18} className="mr-2" />
             新增规则

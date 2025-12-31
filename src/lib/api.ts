@@ -37,6 +37,13 @@ async function request<T>(
   });
 
   if (!response.ok) {
+    // 处理 Token 过期，排除登录接口本身
+    if ((response.status === 401 || response.status === 403) && !endpoint.includes('/auth/login')) {
+      localStorage.removeItem('auth-storage');
+      window.location.href = '/login';
+      throw new Error('登录已过期，请重新登录');
+    }
+
     const error = await response.json().catch(() => ({ error: '请求失败' }));
     throw new Error(error.error || `HTTP ${response.status}`);
   }
@@ -170,5 +177,61 @@ export const api = {
       }),
     delete: (id: string) =>
       request<any>(`/rule-categories/${id}`, { method: 'DELETE' }),
+  },
+
+  // 材料归档库相关
+  materials: {
+    list: (params?: any) => {
+      // 过滤掉 undefined 和 null 的参数
+      const cleanParams = Object.fromEntries(
+        Object.entries(params || {}).filter(([_, v]) => v != null)
+      );
+      const query = new URLSearchParams(cleanParams as any).toString();
+      return request<any>(`/materials${query ? `?${query}` : ''}`);
+    },
+    upload: (formData: FormData) =>
+      fetch(`${API_BASE_URL}/materials/upload`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${getToken()}`
+        },
+        body: formData,
+      }).then(res => {
+         if (!res.ok) throw new Error('Upload failed');
+         return res.json();
+      }),
+    delete: (id: string) =>
+      request<any>(`/materials/${id}`, { method: 'DELETE' }),
+    update: (id: string, data: any) =>
+      request<any>(`/materials/${id}`, { 
+        method: 'PUT',
+        body: JSON.stringify(data)
+      }),
+    downloadUrl: (id: string | number) => {
+      const token = getToken();
+      return `${API_BASE_URL}/materials/download/${id}?token=${token}`;
+    },
+  },
+
+  // 工作室费用抵扣
+  studioTaxDeductions: {
+    list: (params?: { page?: number; pageSize?: number; studioName?: string; taxId?: string; year?: string }) =>
+      request<any>('/studio-tax-deductions', { params }),
+    get: (id: string) =>
+      request<any>(`/studio-tax-deductions/${id}`),
+    create: (data: any) =>
+      request<any>('/studio-tax-deductions', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    update: (id: string, data: any) =>
+      request<any>(`/studio-tax-deductions/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
+    delete: (id: string) =>
+      request<any>(`/studio-tax-deductions/${id}`, { method: 'DELETE' }),
+    getYears: () =>
+      request<any>('/studio-tax-deductions/years'),
   },
 };

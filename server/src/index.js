@@ -14,6 +14,8 @@ import riskEnterpriseRoutes from './routes/riskEnterpriseRoutes.js';
 import ruleCategoryRoutes from './routes/ruleCategoryRoutes.js';
 import auditRuleRoutes from './routes/auditRuleRoutes.js';
 import expenseCategoryRoutes from './routes/expenseCategoryRoutes.js';
+import materialsRoutes from './routes/materialsRoutes.js';
+import studioTaxDeductionsRoutes from './routes/studioTaxDeductionsRoutes.js';
 
 dotenv.config();
 
@@ -43,6 +45,8 @@ app.use('/api/risk-enterprises', riskEnterpriseRoutes);
 app.use('/api/rule-categories', ruleCategoryRoutes);
 app.use('/api/audit-rules', auditRuleRoutes);
 app.use('/api/expense-categories', expenseCategoryRoutes);
+app.use('/api/materials', materialsRoutes);
+app.use('/api/studio-tax-deductions', studioTaxDeductionsRoutes);
 
 // 错误处理
 app.use(notFoundHandler);

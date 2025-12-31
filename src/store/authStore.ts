@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { User } from '@/types'
-import { mockUsers } from '@/data/mockData'
+import { api } from '@/lib/api'
 
 interface AuthState {
   isAuthenticated: boolean
@@ -9,13 +9,6 @@ interface AuthState {
   token: string | null
   login: (username: string, password: string) => Promise<boolean>
   logout: () => void
-}
-
-// 模拟用户账号密码
-const MOCK_CREDENTIALS = {
-  'admin': 'admin123',
-  'auditor1': 'auditor123',
-  'operator1': 'operator123',
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -26,33 +19,23 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       login: async (username: string, password: string) => {
         try {
-          // 模拟登录验证
           console.log('🔐 尝试登录:', username)
           
-          // 检查用户名和密码
-          if (MOCK_CREDENTIALS[username as keyof typeof MOCK_CREDENTIALS] === password) {
-            // 从 mockUsers 中查找用户
-            const user = mockUsers.find(u => u.username === username)
-            
-            if (!user) {
-              console.error('❌ 用户不存在')
-              return false
-            }
-            
-            console.log('✅ 登录成功:', user.username, `(${user.role})`)
-            
-            // 生成模拟 token
-            const token = `mock_token_${Date.now()}_${username}`
+          // 调用真实后端API登录
+          const response = await api.auth.login(username, password);
+          
+          if (response && response.token) {
+            console.log('✅ 登录成功:', response.user?.username)
             
             set({ 
               isAuthenticated: true, 
-              user,
-              token 
+              user: response.user,
+              token: response.token
             })
             return true
           } else {
-            console.error('❌ 用户名或密码错误')
-            return false
+             console.error('❌ 登录失败: 无效的响应')
+             return false
           }
         } catch (error) {
           console.error('❌ 登录失败:', error)

@@ -93,7 +93,7 @@ const InvoiceEditDialog = ({ open, onOpenChange, invoice, onSave }: InvoiceEditD
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[85vw] max-w-5xl max-h-[80vh] flex flex-col mx-16 my-4">
-        <DialogHeader className="flex-shrink-0">
+        <DialogHeader className="flex-shrink-0 px-6 pt-6">
           <DialogTitle className="flex items-center gap-2">
             编辑发票信息
             {hasChanges && (
@@ -104,7 +104,7 @@ const InvoiceEditDialog = ({ open, onOpenChange, invoice, onSave }: InvoiceEditD
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 py-4 overflow-y-auto flex-1">
+        <div className="space-y-6 px-6 py-4 overflow-y-auto flex-1">
           {/* 基本信息 */}
           <div>
             <h3 className="text-sm font-medium text-gray-900 mb-3">基本信息</h3>
@@ -371,7 +371,7 @@ const InvoiceEditDialog = ({ open, onOpenChange, invoice, onSave }: InvoiceEditD
           })()}
         </div>
 
-        <DialogFooter className="flex-shrink-0 border-t pt-4">
+        <DialogFooter className="flex-shrink-0 border-t px-6 py-4">
           <Button variant="outline" onClick={handleCancel}>
             <X size={16} className="mr-1" />
             取消

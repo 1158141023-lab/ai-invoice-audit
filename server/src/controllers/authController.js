@@ -36,11 +36,14 @@ export const login = async (req, res, next) => {
     );
 
     // 返回用户信息（不包含密码）
-    const { password: _, ...userInfo } = user;
+    const { password: _, created_at, updated_at, ...userInfo } = user;
 
     res.json({
       token,
-      user: userInfo
+      user: {
+        ...userInfo,
+        createdAt: created_at
+      }
     });
   } catch (error) {
     next(error);

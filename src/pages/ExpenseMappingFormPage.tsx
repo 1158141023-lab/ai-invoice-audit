@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { ArrowLeft, Save } from 'lucide-react'
+import { ArrowLeft, Save, Plus } from 'lucide-react'
 import { useExpenseMappingStore } from '@/store/expenseMappingStore'
 import { useAuthStore } from '@/store/authStore'
 
@@ -93,7 +93,7 @@ const ExpenseMappingFormPage = () => {
       return false
     }
     if (!formData.taxCode.trim()) {
-      setError('请输入税收分类编码')
+      setError('请输入商品和服务分类简称')
       return false
     }
     if (!formData.expenseCategory.trim()) {
@@ -216,7 +216,7 @@ const ExpenseMappingFormPage = () => {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                税收分类编码 <span className="text-red-500">*</span>
+                商品和服务分类简称 <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -227,7 +227,7 @@ const ExpenseMappingFormPage = () => {
                 required
               />
               <p className="text-xs text-gray-500 mt-1">
-                请输入标准的税收分类编码
+                请输入标准的商品和服务分类简称
               </p>
             </div>
           </div>
@@ -237,9 +237,21 @@ const ExpenseMappingFormPage = () => {
         <Card className="p-6">
           <h2 className="text-lg font-semibold mb-4">费用分类</h2>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              选择费用分类 <span className="text-red-500">*</span>
-            </label>
+            <div className="flex items-center justify-between mb-3">
+              <label className="block text-sm font-medium text-gray-700">
+                选择费用分类 <span className="text-red-500">*</span>
+              </label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => window.open('/expense-categories/new', '_blank')}
+                className="flex items-center gap-1"
+              >
+                <Plus size={14} />
+                新增费用分类
+              </Button>
+            </div>
             <div className="grid grid-cols-4 gap-3">
               {expenseCategoryOptions.map(category => (
                 <button

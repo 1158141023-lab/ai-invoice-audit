@@ -34,6 +34,8 @@ import InvoiceCollectionDetailPage from './pages/InvoiceCollectionDetailPage';
 import InvoiceContentRiskPage from './pages/InvoiceContentRiskPage';
 import WhitelistManagementPage from './pages/WhitelistManagementPage';
 import AuditTestPage from './pages/AuditTestPage';
+import MaterialLibraryPage from './pages/MaterialLibraryPage';
+import StudioTaxDeductionPage from './pages/StudioTaxDeductionPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -95,6 +97,8 @@ function App() {
           <Route path="invoice-content-risk" element={<InvoiceContentRiskPage />} />
           <Route path="whitelist-management" element={<WhitelistManagementPage />} />
           <Route path="audit-test" element={<AuditTestPage />} />
+          <Route path="materials" element={<MaterialLibraryPage />} />
+          <Route path="studio-tax-deductions" element={<StudioTaxDeductionPage />} />
         </Route>
       </Routes>
     </Router>
