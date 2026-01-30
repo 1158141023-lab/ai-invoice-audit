@@ -250,13 +250,6 @@ const RuleConfigPage = () => {
           
           <div className="flex items-end gap-2">
             <Button 
-              onClick={handleResetSearch}
-              variant="outline"
-              className="flex-1"
-            >
-              重置
-            </Button>
-            <Button 
               className="flex-1 bg-blue-600 hover:bg-blue-700"
             >
               <Search size={16} className="mr-2" />

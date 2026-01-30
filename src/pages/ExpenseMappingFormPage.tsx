@@ -11,7 +11,7 @@ const ExpenseMappingFormPage = () => {
   const { id } = useParams()
   const isEditMode = !!id
   
-  const { addMapping, updateMapping, getMappingById } = useExpenseMappingStore()
+  const { addMapping, updateMapping, getMappingById, loadMappings } = useExpenseMappingStore()
   const { user } = useAuthStore()
 
   // 表单数据
@@ -70,26 +70,31 @@ const ExpenseMappingFormPage = () => {
 
   // 加载编辑数据
   useEffect(() => {
-    if (isEditMode && id) {
-      const mapping = getMappingById(id)
-      if (mapping) {
-        setFormData({
-          invoiceContent: mapping.invoiceContent,
-          taxCode: mapping.taxCode,
-          expenseCategory: mapping.expenseCategory,
-          financeType: mapping.financeType,
-          accountSubject: mapping.accountSubject,
-          industry: mapping.industry,
-          remark: mapping.remark,
-          isActive: mapping.isActive,
-        })
+    const loadData = async () => {
+      if (isEditMode && id) {
+        // 先加载数据
+        await loadMappings()
+        const mapping = getMappingById(id)
+        if (mapping) {
+          setFormData({
+            invoiceContent: mapping.invoiceContent,
+            taxCode: mapping.taxCode,
+            expenseCategory: mapping.expenseCategory,
+            financeType: mapping.financeType,
+            accountSubject: mapping.accountSubject,
+            industry: mapping.industry,
+            remark: mapping.remark,
+            isActive: mapping.isActive,
+          })
+        }
       }
     }
-  }, [id, isEditMode, getMappingById])
+    loadData()
+  }, [id, isEditMode])
 
   const validateForm = () => {
     if (!formData.invoiceContent.trim()) {
-      setError('请输入发票内容')
+      setError('请输入项目名称')
       return false
     }
     if (!formData.taxCode.trim()) {
@@ -128,7 +133,7 @@ const ExpenseMappingFormPage = () => {
       
       if (isEditMode && id) {
         // 编辑模式：更新数据
-        updateMapping(id, {
+        await updateMapping(id, {
           invoiceContent: formData.invoiceContent,
           taxCode: formData.taxCode,
           expenseCategory: formData.expenseCategory,
@@ -138,10 +143,9 @@ const ExpenseMappingFormPage = () => {
           remark: formData.remark,
           isActive: formData.isActive,
         })
-        console.log('更新归类明细成功:', id)
       } else {
         // 新增模式：添加数据
-        addMapping({
+        await addMapping({
           invoiceContent: formData.invoiceContent,
           taxCode: formData.taxCode,
           expenseCategory: formData.expenseCategory,
@@ -150,13 +154,9 @@ const ExpenseMappingFormPage = () => {
           industry: formData.industry,
           remark: formData.remark,
           isActive: formData.isActive,
-          createdBy: user?.username || '用户',
+          createdBy: user?.username || '系统用户',
         })
-        console.log('创建归类明细成功')
       }
-      
-      // 模拟延迟
-      await new Promise(resolve => setTimeout(resolve, 300))
       
       navigate('/expense-mapping')
     } catch (error: any) {
@@ -202,7 +202,7 @@ const ExpenseMappingFormPage = () => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                发票内容 <span className="text-red-500">*</span>
+                项目名称 <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"

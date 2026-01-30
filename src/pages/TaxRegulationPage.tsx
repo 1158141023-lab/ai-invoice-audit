@@ -219,9 +219,6 @@ const TaxRegulationPage = () => {
             <Search size={18} className="mr-2" />
             搜索
           </Button>
-          <Button variant="outline" onClick={handleReset}>
-            重置
-          </Button>
         </div>
       </div>
 

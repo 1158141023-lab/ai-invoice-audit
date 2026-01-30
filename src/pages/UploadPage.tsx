@@ -35,9 +35,40 @@ interface OCRResult {
     sellerName: string
     sellerTaxId: string
     category: string
+    expenseCategory?: string
     confidence?: number
   }
   error?: string
+}
+
+// 日期格式转换函数：将中文日期转换为YYYY-MM-DD格式
+const formatDateForDB = (dateStr: string): string => {
+  if (!dateStr) return new Date().toISOString().split('T')[0]
+  
+  // 如果已经是YYYY-MM-DD格式，直接返回
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return dateStr
+  }
+  
+  // 处理中文日期格式：2025年12月08日
+  const chineseMatch = dateStr.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/)
+  if (chineseMatch) {
+    const [, year, month, day] = chineseMatch
+    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+  }
+  
+  // 处理其他格式，尝试用Date解析
+  try {
+    const date = new Date(dateStr)
+    if (!isNaN(date.getTime())) {
+      return date.toISOString().split('T')[0]
+    }
+  } catch (error) {
+    console.error('日期解析失败:', dateStr, error)
+  }
+  
+  // 如果都失败，返回当前日期
+  return new Date().toISOString().split('T')[0]
 }
 
 const UploadPage = () => {
@@ -256,9 +287,32 @@ const UploadPage = () => {
         const ocrData = await performOCR(result.file)
         console.log('✅ 识别完成，数据:', ocrData)
         
+        // 自动匹配费用分类
+        let expenseCategory = '-'
+        if (ocrData.category) {
+          try {
+            console.log('🔍 正在查找费用分类匹配:', ocrData.category)
+            const response = await api.expenseMapping.findByContent(ocrData.category)
+            if (response.success && response.data && response.data.length > 0) {
+              expenseCategory = response.data[0].expense_category
+              console.log('✅ 找到匹配的费用分类:', expenseCategory)
+            } else {
+              console.log('⚠️ 未找到匹配的费用分类，显示为 -')
+            }
+          } catch (error) {
+            console.error('❌ 查找费用分类失败:', error)
+          }
+        }
+        
+        // 将费用分类添加到OCR数据中
+        const ocrDataWithExpense = {
+          ...ocrData,
+          expenseCategory: expenseCategory
+        }
+        
         setOcrResults(prev => {
           const updated = prev.map(r => 
-            r.id === result.id ? { ...r, status: 'success' as const, data: ocrData } : r
+            r.id === result.id ? { ...r, status: 'success' as const, data: ocrDataWithExpense } : r
           )
           console.log('📊 更新后的results:', updated)
           return updated
@@ -337,41 +391,48 @@ const UploadPage = () => {
       return
     }
     
-    // 构建发票数据
-    const invoiceData: Omit<Invoice, 'id'> = {
-      code: result.data.code,
-      number: result.data.number,
-      type: result.data.type as InvoiceType,
-      issueDate: result.data.issueDate,
-      amount: parseFloat(result.data.amount),
-      purchaserName: result.data.purchaserName,
-      purchaserTaxId: result.data.purchaserTaxId,
-      sellerName: result.data.sellerName,
-      sellerTaxId: result.data.sellerTaxId,
-      category: result.data.category,
-      expenseCategory: matchExpenseCategory(result.data.category) || undefined,  // 自动匹配费用分类
-      imageUrl: result.imageUrl,  // 转换后的图片URL（用于预览）
-      fileName: result.fileName,  // 保存原始文件名
-      fileUrl: result.fileUrl,    // 保存原始文件URL（用于下载和查看）
-      status: 'pending_review' as InvoiceStatus,
-      uploadUserId: user?.id || '1',
-      uploadUserName: user?.username || '未知用户',
-      uploadTime: new Date().toISOString().replace('T', ' ').substring(0, 19),
+    try {
+      // 构建发票数据
+      const invoiceData: Omit<Invoice, 'id'> = {
+        code: result.data.code,
+        number: result.data.number,
+        type: result.data.type as InvoiceType,
+        issueDate: formatDateForDB(result.data.issueDate),  // 转换日期格式
+        amount: parseFloat(result.data.amount),
+        purchaserName: result.data.purchaserName,
+        purchaserTaxId: result.data.purchaserTaxId,
+        sellerName: result.data.sellerName,
+        sellerTaxId: result.data.sellerTaxId,
+        category: result.data.category,
+        expenseCategory: result.data.expenseCategory && result.data.expenseCategory !== '-' ? result.data.expenseCategory : undefined,  // 使用已匹配的费用分类
+        imageUrl: result.imageUrl,  // 转换后的图片URL（用于预览）
+        fileName: result.fileName,  // 保存原始文件名
+        fileUrl: result.fileUrl,    // 保存原始文件URL（用于下载和查看）
+        status: 'pending_review' as InvoiceStatus,
+        uploadUserId: user?.id || '1',
+        uploadUserName: user?.username || '未知用户',
+        uploadTime: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      }
+      
+      console.log('📤 正在保存发票到数据库...', invoiceData)
+      
+      // 添加到数据库
+      await addInvoice(invoiceData)
+      
+      console.log('✅ 发票保存成功，状态：待初审')
+      
+      // 移除已提交的OCR结果
+      setOcrResults(prev => prev.filter(r => r.id !== id))
+      
+      // 显示成功提示
+      setSubmitSuccess({ count: 1, show: true })
+      setTimeout(() => setSubmitSuccess({ count: 0, show: false }), 3000)
+      
+      alert('✅ 发票保存成功！')
+    } catch (error) {
+      console.error('❌ 保存发票失败:', error)
+      alert(`保存失败：${error instanceof Error ? error.message : '未知错误'}`)
     }
-    
-    // 发票上传后状态为待初审，不自动进行AI审核
-    // 初审人为空，等待手动触发AI审核
-    console.log('✅ 发票上传成功，状态：待初审')
-    
-    // 添加到store
-    addInvoice(invoiceData)
-    
-    // 移除已提交的OCR结果
-    setOcrResults(prev => prev.filter(r => r.id !== id))
-    
-    // 显示成功提示
-    setSubmitSuccess({ count: 1, show: true })
-    setTimeout(() => setSubmitSuccess({ count: 0, show: false }), 3000)
   }
 
   const handleSubmitAll = async () => {
@@ -381,42 +442,50 @@ const UploadPage = () => {
       return
     }
     
-    // 批量构建发票数据
-    const invoicesData: Omit<Invoice, 'id'>[] = successResults
-      .filter(r => r.data)
-      .map(result => ({
-        code: result.data!.code,
-        number: result.data!.number,
-        type: result.data!.type as InvoiceType,
-        issueDate: result.data!.issueDate,
-        amount: parseFloat(result.data!.amount),
-        purchaserName: result.data!.purchaserName,
-        purchaserTaxId: result.data!.purchaserTaxId,
-        sellerName: result.data!.sellerName,
-        sellerTaxId: result.data!.sellerTaxId,
-        category: result.data!.category,
-        expenseCategory: matchExpenseCategory(result.data!.category) || undefined,  // 自动匹配费用分类
-        imageUrl: result.imageUrl,  // 转换后的图片URL（用于预览）
-        fileName: result.fileName,  // 保存原始文件名
-        fileUrl: result.fileUrl,    // 保存原始文件URL（用于下载和查看）
-        status: 'pending_review' as InvoiceStatus,
-        uploadUserId: user?.id || '1',
-        uploadUserName: user?.username || '未知用户',
-        uploadTime: new Date().toISOString().replace('T', ' ').substring(0, 19),
-      }))
-    
-    // 批量上传发票，状态为待初审，不自动进行AI审核
-    console.log(`✅ 批量上传成功，共 ${invoicesData.length} 张发票，状态：待初审`)
-    
-    // 批量添加到store
-    addInvoices(invoicesData)
-    
-    // 移除已提交的OCR结果
-    setOcrResults(prev => prev.filter(r => r.status !== 'success'))
-    
-    // 显示成功提示
-    setSubmitSuccess({ count: invoicesData.length, show: true })
-    setTimeout(() => setSubmitSuccess({ count: 0, show: false }), 3000)
+    try {
+      // 批量构建发票数据
+      const invoicesData: Omit<Invoice, 'id'>[] = successResults
+        .filter(r => r.data)
+        .map(result => ({
+          code: result.data!.code,
+          number: result.data!.number,
+          type: result.data!.type as InvoiceType,
+          issueDate: formatDateForDB(result.data!.issueDate),  // 转换日期格式
+          amount: parseFloat(result.data!.amount),
+          purchaserName: result.data!.purchaserName,
+          purchaserTaxId: result.data!.purchaserTaxId,
+          sellerName: result.data!.sellerName,
+          sellerTaxId: result.data!.sellerTaxId,
+          category: result.data!.category,
+          expenseCategory: result.data!.expenseCategory && result.data!.expenseCategory !== '-' ? result.data!.expenseCategory : undefined,  // 使用已匹配的费用分类
+          imageUrl: result.imageUrl,  // 转换后的图片URL（用于预览）
+          fileName: result.fileName,  // 保存原始文件名
+          fileUrl: result.fileUrl,    // 保存原始文件URL（用于下载和查看）
+          status: 'pending_review' as InvoiceStatus,
+          uploadUserId: user?.id || '1',
+          uploadUserName: user?.username || '未知用户',
+          uploadTime: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        }))
+      
+      console.log(`📤 正在批量保存 ${invoicesData.length} 张发票到数据库...`)
+      
+      // 批量添加到数据库
+      await addInvoices(invoicesData)
+      
+      console.log(`✅ 批量保存成功，共 ${invoicesData.length} 张发票，状态：待初审`)
+      
+      // 移除已提交的OCR结果
+      setOcrResults(prev => prev.filter(r => r.status !== 'success'))
+      
+      // 显示成功提示
+      setSubmitSuccess({ count: invoicesData.length, show: true })
+      setTimeout(() => setSubmitSuccess({ count: 0, show: false }), 3000)
+      
+      alert(`✅ 批量保存成功！共 ${invoicesData.length} 张发票`)
+    } catch (error) {
+      console.error('❌ 批量保存发票失败:', error)
+      alert(`批量保存失败：${error instanceof Error ? error.message : '未知错误'}`)
+    }
   }
 
   return (
@@ -858,18 +927,24 @@ const UploadPage = () => {
                               )}
                             </div>
                             <div className="col-span-2">
-                              <label className="text-xs text-gray-500">开票内容</label>
+                              <label className="text-xs text-gray-500">项目名称</label>
                               {editingId === result.id ? (
                                 <textarea
                                   value={result.data.category} 
                                   onChange={(e) => handleEdit(result.id, 'category', e.target.value)}
                                   className="w-full min-h-[60px] px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                  placeholder="请输入开票内容"
+                                  placeholder="请输入项目名称"
                                   rows={3}
                                 />
                               ) : (
                                 <p className="text-sm font-medium whitespace-pre-wrap">{result.data.category}</p>
                               )}
+                            </div>
+                            <div>
+                              <label className="text-xs text-gray-500">费用分类</label>
+                              <p className="text-sm font-medium text-blue-600">
+                                {result.data.expenseCategory || '-'}
+                              </p>
                             </div>
                             <div>
                               <label className="text-xs text-gray-500">价税合计</label>

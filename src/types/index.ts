@@ -31,6 +31,7 @@ export interface Invoice {
   sellerName: string
   sellerTaxId?: string
   category: string
+  invoiceItems?: string  // 开票内容/项目名称（完整文案）
   expenseCategory?: string  // 费用分类（根据开票内容自动匹配）
   imageUrl?: string  // 发票图片URL
   fileName?: string  // 原始文件名

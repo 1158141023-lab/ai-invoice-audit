@@ -157,6 +157,12 @@ const InvoiceDetailPage = () => {
                   <div className="font-medium">{invoice.category}</div>
                 </div>
               </div>
+              {invoice.invoiceItems && (
+                <div>
+                  <label className="text-sm text-gray-600">开票内容</label>
+                  <div className="font-medium text-gray-900 whitespace-pre-wrap">{invoice.invoiceItems}</div>
+                </div>
+              )}
               <div>
                 <label className="text-sm text-gray-600">购方名称</label>
                 <div className="font-medium">{invoice.purchaserName}</div>

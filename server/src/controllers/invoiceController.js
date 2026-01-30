@@ -46,6 +46,7 @@ export const getInvoices = async (req, res, next) => {
     const total = countResult[0].total;
 
     res.json({
+      success: true,
       data: invoices,
       pagination: {
         page: parseInt(page),
@@ -107,23 +108,23 @@ export const createInvoice = async (req, res, next) => {
 
     await db.query(
       `INSERT INTO invoices (id, code, number, type, issue_date, amount, tax_amount, total_amount,
-       category, purchaser_name, purchaser_tax_id, seller_name, seller_tax_id, status, upload_user_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       category, invoice_items, purchaser_name, purchaser_tax_id, seller_name, seller_tax_id, status, upload_user_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id, invoiceData.code, invoiceData.number, invoiceData.type, 
         invoiceData.issueDate, invoiceData.amount, invoiceData.taxAmount, 
-        invoiceData.totalAmount, invoiceData.category, invoiceData.purchaserName,
-        invoiceData.purchaserTaxId, invoiceData.sellerName, invoiceData.sellerTaxId,
-        'pending_review', req.user.id
+        invoiceData.totalAmount, invoiceData.category, invoiceData.invoiceItems || null,
+        invoiceData.purchaserName, invoiceData.purchaserTaxId, invoiceData.sellerName, 
+        invoiceData.sellerTaxId, 'pending_review', req.user.id
       ]
     );
 
-    // 触发AI审核（简化版）
-    await performAIReview(id);
+    // 不自动触发AI审核，保持待初审状态
+    // await performAIReview(id);
 
     const [newInvoice] = await db.query('SELECT * FROM invoices WHERE id = ?', [id]);
 
-    res.status(201).json(newInvoice[0]);
+    res.status(201).json({ success: true, data: newInvoice[0] });
   } catch (error) {
     next(error);
   }

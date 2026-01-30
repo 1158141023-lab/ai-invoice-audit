@@ -146,12 +146,12 @@ const ExpenseMappingPage = () => {
   const [searchKeyword, setSearchKeyword] = useState('')
   const pageSize = 10
   
-  const { mappings: allMappings, initMappings, deleteMapping } = useExpenseMappingStore()
+  const { mappings: allMappings, loadMappings, deleteMapping } = useExpenseMappingStore()
 
-  // 初始化数据 - 不再加载mock数据，只从数据库加载
+  // 从数据库加载数据
   useEffect(() => {
-    initMappings()
-  }, [initMappings])
+    loadMappings()
+  }, [])
 
   // 截断备注文本，最多显示10个字符
   const truncateRemark = (text: string, maxLength: number = 10) => {
@@ -187,7 +187,7 @@ const ExpenseMappingPage = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">费用归类明细</h1>
-          <p className="text-gray-600 mt-1">管理发票内容与费用分类的对应关系</p>
+          <p className="text-gray-600 mt-1">管理项目名称与费用分类的对应关系</p>
         </div>
         <Button onClick={() => navigate('/expense-mapping/new')}>
           <Plus size={18} className="mr-2" />
@@ -202,7 +202,7 @@ const ExpenseMappingPage = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input
               type="text"
-              placeholder="搜索发票内容、商品和服务分类简称、费用分类、会计科目..."
+              placeholder="搜索项目名称、商品和服务分类简称、费用分类、会计科目..."
               className="w-full h-10 pl-10 pr-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
@@ -213,15 +213,6 @@ const ExpenseMappingPage = () => {
             <Search size={18} className="mr-2" />
             搜索
           </Button>
-          <Button 
-            variant="outline" 
-            onClick={() => {
-              setSearchKeyword('')
-              setCurrentPage(1)
-            }}
-          >
-            重置
-          </Button>
         </div>
       </div>
 
@@ -229,7 +220,7 @@ const ExpenseMappingPage = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-32">发票内容</TableHead>
+              <TableHead className="w-32">项目名称</TableHead>
               <TableHead className="w-48 whitespace-nowrap">商品和服务分类简称</TableHead>
               <TableHead className="w-36">费用分类</TableHead>
               <TableHead className="w-28">费用类型</TableHead>

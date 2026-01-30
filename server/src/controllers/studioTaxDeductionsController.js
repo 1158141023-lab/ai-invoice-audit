@@ -11,7 +11,8 @@ export const getStudioTaxDeductions = async (req, res, next) => {
       pageSize = 10, 
       studioName = '', 
       taxId = '',
-      year = ''
+      year = '',
+      accountingStatus = ''
     } = req.query;
 
     const offset = (page - 1) * pageSize;
@@ -31,6 +32,11 @@ export const getStudioTaxDeductions = async (req, res, next) => {
     if (year) {
       whereConditions.push('year = ?');
       params.push(year);
+    }
+
+    if (accountingStatus) {
+      whereConditions.push('accounting_status = ?');
+      params.push(accountingStatus);
     }
 
     const whereClause = whereConditions.length > 0 
@@ -109,7 +115,10 @@ export const createStudioTaxDeduction = async (req, res, next) => {
       totalIncome = 0,
       totalDeduction = 0,
       taxRate,
-      remark
+      remark,
+      accountingStatus = '记账中',
+      closedDate,
+      paidTax = 0
     } = req.body;
 
     // 验证必填字段
@@ -139,12 +148,12 @@ export const createStudioTaxDeduction = async (req, res, next) => {
       `INSERT INTO studio_tax_deductions (
         id, studio_name, studio_tax_id, year, 
         total_income, total_deduction, profit, 
-        tax_rate, tax_amount, remark, created_by
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        tax_rate, tax_amount, paid_tax, remark, accounting_status, closed_date, created_by
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id, studioName, studioTaxId, year,
         totalIncome, totalDeduction, profit,
-        taxRate, taxAmount, remark, req.user?.userId
+        taxRate, taxAmount, paidTax, remark, accountingStatus, closedDate, req.user?.userId
       ]
     );
 
@@ -175,7 +184,10 @@ export const updateStudioTaxDeduction = async (req, res, next) => {
       totalIncome,
       totalDeduction,
       taxRate,
-      remark
+      remark,
+      accountingStatus,
+      closedDate,
+      paidTax
     } = req.body;
 
     // 检查记录是否存在
@@ -217,12 +229,16 @@ export const updateStudioTaxDeduction = async (req, res, next) => {
         profit = ?,
         tax_rate = ?,
         tax_amount = ?,
-        remark = COALESCE(?, remark)
+        paid_tax = COALESCE(?, paid_tax),
+        remark = COALESCE(?, remark),
+        accounting_status = COALESCE(?, accounting_status),
+        closed_date = ?
       WHERE id = ?`,
       [
         studioName, studioTaxId, year,
         totalIncome, totalDeduction, profit,
-        finalTaxRate, taxAmount, remark, id
+        finalTaxRate, taxAmount, paidTax, remark,
+        accountingStatus, closedDate !== undefined ? closedDate : existing[0].closed_date, id
       ]
     );
 

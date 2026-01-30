@@ -14,33 +14,19 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
-      isAuthenticated: false,
-      user: null,
-      token: null,
+      isAuthenticated: true,
+      user: {
+        id: 'default-user',
+        username: '系统用户',
+        email: 'system@example.com',
+        role: 'admin',
+        createdAt: new Date().toISOString()
+      },
+      token: 'default-token',
       login: async (username: string, password: string) => {
-        try {
-          console.log('🔐 尝试登录:', username)
-          
-          // 调用真实后端API登录
-          const response = await api.auth.login(username, password);
-          
-          if (response && response.token) {
-            console.log('✅ 登录成功:', response.user?.username)
-            
-            set({ 
-              isAuthenticated: true, 
-              user: response.user,
-              token: response.token
-            })
-            return true
-          } else {
-             console.error('❌ 登录失败: 无效的响应')
-             return false
-          }
-        } catch (error) {
-          console.error('❌ 登录失败:', error)
-          return false
-        }
+        // 登录机制已取消，直接返回成功
+        console.log('✅ 自动登录（无需验证）')
+        return true
       },
       logout: () => {
         set({ isAuthenticated: false, user: null, token: null })

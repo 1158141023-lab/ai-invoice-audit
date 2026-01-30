@@ -9,6 +9,17 @@ export const authenticateToken = (req, res, next) => {
     return res.status(401).json({ error: '未提供认证令牌' });
   }
 
+  // 允许默认token通过（用于开发和无登录模式）
+  if (token === 'default-token') {
+    req.user = {
+      id: 'default-user',
+      username: '系统用户',
+      email: 'system@example.com',
+      role: 'admin'
+    };
+    return next();
+  }
+
   jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
     if (err) {
       return res.status(403).json({ error: '令牌无效或已过期' });

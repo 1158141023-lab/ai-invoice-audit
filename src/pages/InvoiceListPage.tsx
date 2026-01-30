@@ -8,32 +8,45 @@ import { Badge } from '@/components/ui/Badge'
 import { useInvoiceStore } from '@/store/invoiceStore'
 import { formatCurrency, formatDateTime } from '@/lib/utils'
 import InvoiceEditDialog from '@/components/InvoiceEditDialog'
+import AddExpenseMappingDialog from '@/components/AddExpenseMappingDialog'
 import type { Invoice, AuditRule } from '@/types'
 import { auditInvoice } from '@/services/invoiceAuditEngine'
 import { api } from '@/lib/api'
 
 const InvoiceListPage = () => {
   const navigate = useNavigate()
-  const { invoices, updateInvoice, clearAllInvoices } = useInvoiceStore()
+  const { invoices, loadInvoices, updateInvoice, clearAllInvoices } = useInvoiceStore()
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null)
   const [showEditDialog, setShowEditDialog] = useState(false)
+  const [showExpenseMappingDialog, setShowExpenseMappingDialog] = useState(false)
+  const [selectedInvoiceContent, setSelectedInvoiceContent] = useState('')
   const [auditRules, setAuditRules] = useState<AuditRule[]>([])
   const pageSize = 10
   
-  // 今API加载审核规则
+  // 从数据库加载发票数据和审核规则
   useEffect(() => {
-    const loadAuditRules = async () => {
+    const loadData = async () => {
       try {
+        // 加载发票数据
+        await loadInvoices()
+      } catch (error) {
+        console.error('❌ 加载发票数据失败:', error)
+      }
+      
+      try {
+        // 加载审核规则
         const response = await api.auditRules.list()
         setAuditRules(response.data || [])
       } catch (error) {
-        console.error('加载审核规则失败:', error)
+        console.error('❌ 加载审核规则失败:', error)
+        setAuditRules([])
       }
     }
-    loadAuditRules()
+    loadData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   
   // 处理编辑
@@ -46,6 +59,14 @@ const InvoiceListPage = () => {
   const handleSaveEdit = (updatedInvoice: Invoice) => {
     updateInvoice(updatedInvoice.id, updatedInvoice)
     console.log('✅ 发票信息已更新:', updatedInvoice.id)
+  }
+  
+  // 处理点击开票内容
+  const handleInvoiceContentClick = (invoiceContent: string) => {
+    if (invoiceContent && invoiceContent !== '-') {
+      setSelectedInvoiceContent(invoiceContent)
+      setShowExpenseMappingDialog(true)
+    }
   }
   
   // 批量AI审核
@@ -180,10 +201,6 @@ const InvoiceListPage = () => {
               AI 审核 ({statusCounts.pending_review})
             </Button>
           )}
-          <Button variant="outline" onClick={handleResetData}>
-            <RefreshCw size={18} className="mr-2" />
-            重置测试数据
-          </Button>
           <Button variant="outline">
             <Download size={18} className="mr-2" />
             导出列表
@@ -364,9 +381,9 @@ const InvoiceListPage = () => {
               <TableHead className="w-[110px] whitespace-nowrap">发票号码</TableHead>
               <TableHead className="w-[150px] whitespace-nowrap">销方名称</TableHead>
               <TableHead className="w-[180px] whitespace-nowrap">销方税号</TableHead>
-              <TableHead className="w-[150px] whitespace-nowrap">开票内容</TableHead>
+              <TableHead className="w-[150px] whitespace-nowrap">项目名称</TableHead>
               <TableHead className="w-[130px] whitespace-nowrap">费用分类</TableHead>
-              <TableHead className="w-[100px] whitespace-nowrap">开票时间</TableHead>
+              <TableHead className="w-[100px] whitespace-nowrap">开票日期</TableHead>
               <TableHead className="w-[100px] whitespace-nowrap">金额</TableHead>
               <TableHead className="w-[120px] whitespace-nowrap">命中规则</TableHead>
               <TableHead className="w-[110px] whitespace-nowrap">AI审核结果</TableHead>
@@ -413,7 +430,13 @@ const InvoiceListPage = () => {
                 <TableCell className="w-[110px]">{invoice.number}</TableCell>
                 <TableCell className="w-[150px]">{invoice.sellerName || '-'}</TableCell>
                 <TableCell className="text-sm w-[180px]">{invoice.sellerTaxId || '-'}</TableCell>
-                <TableCell className="w-[150px] max-w-[150px] truncate" title={invoice.category}>{invoice.category || '-'}</TableCell>
+                <TableCell 
+                  className="w-[150px] max-w-[150px] truncate cursor-pointer hover:bg-blue-50 hover:text-blue-600 transition-colors" 
+                  title={`${invoice.invoiceItems || invoice.category || '-'}\n\n点击添加到费用归类明细表`}
+                  onClick={() => handleInvoiceContentClick(invoice.invoiceItems || invoice.category || '')}
+                >
+                  {invoice.invoiceItems || invoice.category || '-'}
+                </TableCell>
                 <TableCell className="w-[130px]">
                   {invoice.expenseCategory ? (
                     <Badge variant="outline" className="text-xs whitespace-nowrap">
@@ -572,6 +595,13 @@ const InvoiceListPage = () => {
         onOpenChange={setShowEditDialog}
         invoice={editingInvoice}
         onSave={handleSaveEdit}
+      />
+
+      {/* 添加费用归类明细对话框 */}
+      <AddExpenseMappingDialog
+        isOpen={showExpenseMappingDialog}
+        onClose={() => setShowExpenseMappingDialog(false)}
+        invoiceContent={selectedInvoiceContent}
       />
     </div>
   )

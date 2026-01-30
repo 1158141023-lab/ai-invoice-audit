@@ -191,12 +191,6 @@ const InvoiceCollectionDetailPage = () => {
           </div>
         </div>
         <div className="flex gap-2">
-          {(task.status === 'completed' || task.status === 'running') && collectedInvoices.some(inv => inv.status === 'imported') && (
-            <Button onClick={handleSyncToInvoiceList}>
-              <Database size={18} className="mr-2" />
-              同步到发票列表
-            </Button>
-          )}
           {task.status === 'running' && (
             <Button variant="outline">
               <Pause size={18} className="mr-2" />

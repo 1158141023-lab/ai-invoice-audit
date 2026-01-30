@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Upload, FileText, AlertCircle, Settings, Users, 
   History, BarChart3, Menu, ChevronLeft, Search, Bell, User, LogOut,
   Folder, Shield, UserCog, UserCheck, Tag, FileSpreadsheet, BookOpen, Database,
-  ExternalLink, CheckCircle, XCircle, AlertOctagon, AlertTriangle, ListChecks, FolderOpen
+  ExternalLink, CheckCircle, XCircle, AlertOctagon, AlertTriangle, ListChecks, FolderOpen, Layers, Bot
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useETaxStore } from '@/store/etaxStore'
@@ -22,41 +22,38 @@ const DashboardLayout = () => {
   const menuItems = [
     { path: '/', icon: LayoutDashboard, label: '首页', exact: true },
     {
-      label: '发票管理',
+      label: '风险管理',
       icon: Folder,
       children: [
-        { path: '/invoice-collection', icon: Database, label: '发票归集' },
-        { path: '/upload', icon: Upload, label: '发票上传' },
-        { path: '/invoices', icon: FileText, label: '发票列表' },
-        { path: '/exceptions', icon: AlertCircle, label: '异常处理' },
+        { path: '/invoice-collection', label: '发票归集' },
+        { path: '/upload', label: '发票上传' },
+        { path: '/invoices', label: '发票列表' },
+        { path: '/exceptions', label: '异常处理' },
       ],
     },
     {
-      label: '系统设置',
+      label: '审核配置',
       icon: Settings,
       children: [
-        { path: '/rules', icon: ListChecks, label: '审核规则配置' },
-        { path: '/rule-categories', icon: Folder, label: '规则分类配置' },
-        { path: '/expense-categories', icon: Tag, label: '费用分类' },
-        { path: '/expense-mapping', icon: FileSpreadsheet, label: '费用归类明细' },
-        { path: '/tax-regulations', icon: BookOpen, label: '财税法律法规库' },
+        { path: '/rules', label: '审核规则配置' },
+        { path: '/rule-categories', label: '规则分类配置' },
+      ],
+    },
+    {
+      label: '成本分类配置',
+      icon: Layers,
+      children: [
+        { path: '/expense-categories', label: '费用分类' },
+        { path: '/expense-mapping', label: '费用归类明细' },
       ],
     },
     {
       label: '风险维度管理',
       icon: AlertTriangle,
       children: [
-        { path: '/risk-enterprises', icon: Shield, label: '风险企业管理' },
-        { path: '/invoice-content-risk', icon: AlertOctagon, label: '开票内容风险管理' },
-        { path: '/whitelist-management', icon: CheckCircle, label: '白名单管理' },
-      ],
-    },
-    {
-      label: '数据统计分析',
-      icon: BarChart3,
-      children: [
-        { path: '/statistics', icon: BarChart3, label: '统计分析' },
-        { path: '/records', icon: History, label: '审核记录查询' },
+        { path: '/risk-enterprises', label: '风险企业管理' },
+        { path: '/invoice-content-risk', label: '开票内容风险管理' },
+        { path: '/whitelist-management', label: '白名单管理' },
       ],
     },
     {
@@ -66,17 +63,39 @@ const DashboardLayout = () => {
       exact: true
     },
     {
-      label: '费用抵扣详情',
+      label: '工作室财务概览',
       icon: FileSpreadsheet,
       path: '/studio-tax-deductions',
       exact: true
     },
     {
+      label: 'RPA 任务管理',
+      icon: Bot,
+      children: [
+        { path: '/rpa/accounts', label: '账号情况管理' },
+        { path: '/rpa/tasks', label: 'RPA 任务管理' },
+      ],
+    },
+    {
+      label: '财税法律法规库',
+      icon: BookOpen,
+      path: '/tax-regulations',
+      exact: true
+    },
+    {
+      label: '数据统计分析',
+      icon: BarChart3,
+      children: [
+        { path: '/statistics', label: '统计分析' },
+        { path: '/records', label: '审核记录查询' },
+      ],
+    },
+    {
       label: '用户权限管理',
       icon: Users,
       children: [
-        { path: '/users/accounts', icon: UserCog, label: '用户账号管理' },
-        { path: '/users/roles', icon: UserCheck, label: '用户角色管理' },
+        { path: '/users/accounts', label: '用户账号管理' },
+        { path: '/users/roles', label: '用户角色管理' },
       ],
     },
   ]
@@ -245,13 +264,12 @@ const DashboardLayout = () => {
                         key={child.path}
                         to={child.path}
                         className={cn(
-                          "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ml-4",
+                          "flex items-center px-3 py-2 rounded-md text-sm transition-colors ml-8",
                           isActive(child.path)
                             ? "bg-primary text-white"
                             : "text-gray-700 hover:bg-gray-100"
                         )}
                       >
-                        <child.icon size={18} />
                         <span>{child.label}</span>
                       </Link>
                     ))}

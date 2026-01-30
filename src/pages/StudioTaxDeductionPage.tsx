@@ -18,7 +18,10 @@ interface StudioTaxDeduction {
   profit: number
   tax_rate: number | null
   tax_amount: number | null
+  paid_tax: number
   remark: string
+  accounting_status: '记账中' | '已关闭'
+  closed_date: string | null
   created_by_name: string
   created_at: string
 }
@@ -28,6 +31,7 @@ const StudioTaxDeductionPage = () => {
   const [loading, setLoading] = useState(false)
   const [searchKeyword, setSearchKeyword] = useState('')
   const [yearFilter, setYearFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
   const [years, setYears] = useState<number[]>([])
   const [currentPage, setCurrentPage] = useState(1)
   const [total, setTotal] = useState(0)
@@ -42,13 +46,16 @@ const StudioTaxDeductionPage = () => {
     year: new Date().getFullYear(),
     totalIncome: '',
     totalDeduction: '',
-    taxRate: ''
+    taxRate: '',
+    paidTax: '',
+    accountingStatus: '记账中' as '记账中' | '已关闭',
+    closedDate: ''
   })
 
   useEffect(() => {
     fetchDeductions()
     fetchYears()
-  }, [currentPage, searchKeyword, yearFilter])
+  }, [currentPage, searchKeyword, yearFilter, statusFilter])
 
   const fetchDeductions = async () => {
     setLoading(true)
@@ -58,7 +65,8 @@ const StudioTaxDeductionPage = () => {
         pageSize,
         studioName: searchKeyword,
         taxId: searchKeyword,
-        year: yearFilter
+        year: yearFilter,
+        accountingStatus: statusFilter
       })
       setDeductions(response.data || [])
       setTotal(response.pagination?.total || 0)
@@ -97,7 +105,10 @@ const StudioTaxDeductionPage = () => {
       year: new Date().getFullYear(),
       totalIncome: '',
       totalDeduction: '',
-      taxRate: ''
+      taxRate: '',
+      paidTax: '',
+      accountingStatus: '记账中',
+      closedDate: ''
     })
     setIsFormOpen(true)
   }
@@ -113,7 +124,10 @@ const StudioTaxDeductionPage = () => {
         year: data.year,
         totalIncome: data.total_income.toString(),
         totalDeduction: data.total_deduction.toString(),
-        taxRate: data.tax_rate?.toString() || ''
+        taxRate: data.tax_rate?.toString() || '',
+        paidTax: data.paid_tax?.toString() || '0',
+        accountingStatus: data.accounting_status || '记账中',
+        closedDate: data.closed_date || ''
       })
       setIsFormOpen(true)
     } catch (error) {
@@ -148,7 +162,10 @@ const StudioTaxDeductionPage = () => {
         year: formData.year,
         totalIncome: parseFloat(formData.totalIncome) || 0,
         totalDeduction: parseFloat(formData.totalDeduction) || 0,
-        taxRate: formData.taxRate ? parseFloat(formData.taxRate) : null
+        taxRate: formData.taxRate ? parseFloat(formData.taxRate) : null,
+        paidTax: parseFloat(formData.paidTax) || 0,
+        accountingStatus: formData.accountingStatus,
+        closedDate: formData.accountingStatus === '已关闭' && formData.closedDate ? formData.closedDate : null
       }
 
       if (editingId) {
@@ -185,8 +202,8 @@ const StudioTaxDeductionPage = () => {
       {/* 页面标题 */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">费用抵扣详情</h1>
-          <p className="text-sm text-gray-500 mt-1">管理工作室年度收入税负情况</p>
+          <h1 className="text-2xl font-bold text-gray-900">工作室财务概览</h1>
+          <p className="text-sm text-gray-500 mt-1">统计工作室全年累计的收入、成本、利润和税负数据</p>
         </div>
         <Button onClick={handleAdd}>
           <Plus size={18} className="mr-2" />
@@ -218,12 +235,18 @@ const StudioTaxDeductionPage = () => {
               <option key={year} value={year}>{year}年</option>
             ))}
           </select>
+          <select
+            className="h-10 px-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="">全部账套进度</option>
+            <option value="记账中">记账中</option>
+            <option value="已关闭">已关闭</option>
+          </select>
           <Button onClick={handleSearch}>
             <Search size={18} className="mr-2" />
             搜索
-          </Button>
-          <Button variant="outline" onClick={handleReset}>
-            重置
           </Button>
         </div>
       </Card>
@@ -233,27 +256,29 @@ const StudioTaxDeductionPage = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-48">工作室名称</TableHead>
-              <TableHead className="w-40">税号</TableHead>
-              <TableHead className="w-24">年度</TableHead>
-              <TableHead className="w-32 text-right">收入合计</TableHead>
-              <TableHead className="w-32 text-right">费用抵扣</TableHead>
-              <TableHead className="w-32 text-right">利润</TableHead>
-              <TableHead className="w-24 text-right">税率</TableHead>
-              <TableHead className="w-32 text-right">个税预估</TableHead>
-              <TableHead className="w-32">操作</TableHead>
+              <TableHead className="w-48 whitespace-nowrap">工作室名称</TableHead>
+              <TableHead className="w-40 whitespace-nowrap">税号</TableHead>
+              <TableHead className="w-24 whitespace-nowrap">年度</TableHead>
+              <TableHead className="w-32 text-right whitespace-nowrap">收入合计</TableHead>
+              <TableHead className="w-32 text-right whitespace-nowrap">费用抵扣</TableHead>
+              <TableHead className="w-32 text-right whitespace-nowrap">利润</TableHead>
+              <TableHead className="w-24 text-right whitespace-nowrap">税率</TableHead>
+              <TableHead className="w-44 text-right whitespace-nowrap">个税预估（全年累计）</TableHead>
+              <TableHead className="w-44 text-right whitespace-nowrap">年度累计已缴个税</TableHead>
+              <TableHead className="w-36 whitespace-nowrap">账套进度</TableHead>
+              <TableHead className="w-32 whitespace-nowrap">操作</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-8 text-gray-500">
+                <TableCell colSpan={10} className="text-center py-8 text-gray-500">
                   加载中...
                 </TableCell>
               </TableRow>
             ) : deductions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-8 text-gray-500">
+                <TableCell colSpan={10} className="text-center py-8 text-gray-500">
                   暂无数据
                 </TableCell>
               </TableRow>
@@ -304,6 +329,27 @@ const StudioTaxDeductionPage = () => {
                         </span>
                       </div>
                     ) : '-'}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <span className="font-medium text-green-700">
+                      {formatCurrency(item.paid_tax || 0)}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    {item.accounting_status === '已关闭' ? (
+                      <span className="text-gray-600">
+                        已关闭
+                        {item.closed_date && (
+                          <span className="text-gray-500">
+                            （{new Date(item.closed_date).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}）
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        记账中
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
@@ -463,6 +509,47 @@ const StudioTaxDeductionPage = () => {
                 </div>
               </div>
             )}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                年度累计已缴个税
+              </label>
+              <Input
+                type="number"
+                step="0.01"
+                value={formData.paidTax}
+                onChange={(e) => setFormData({ ...formData, paidTax: e.target.value })}
+                placeholder="请输入已缴个税金额"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  账套进度
+                </label>
+                <select
+                  className="w-full h-10 px-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={formData.accountingStatus}
+                  onChange={(e) => setFormData({ ...formData, accountingStatus: e.target.value as '记账中' | '已关闭' })}
+                >
+                  <option value="记账中">记账中</option>
+                  <option value="已关闭">已关闭</option>
+                </select>
+              </div>
+              {formData.accountingStatus === '已关闭' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    关闭日期
+                  </label>
+                  <Input
+                    type="date"
+                    value={formData.closedDate}
+                    onChange={(e) => setFormData({ ...formData, closedDate: e.target.value })}
+                  />
+                </div>
+              )}
+            </div>
           </div>
 
           <DialogFooter className="px-6 pb-6">

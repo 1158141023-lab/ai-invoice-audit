@@ -49,6 +49,7 @@ export default function MaterialLibraryPage() {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [groupBy, setGroupBy] = useState<'none' | 'tax_id' | 'file_type' | 'file_name'>('none');
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   
   // 预览状态
@@ -279,6 +280,41 @@ export default function MaterialLibraryPage() {
     return <File className="text-gray-500" />;
   };
 
+  // 按照选择的方式分组文件
+  const groupMaterials = () => {
+    if (groupBy === 'none') {
+      return { '全部文件': materials };
+    }
+
+    const grouped: { [key: string]: Material[] } = {};
+
+    if (groupBy === 'tax_id') {
+      materials.forEach(material => {
+        const key = material.studio_tax_id || '未分类';
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(material);
+      });
+    } else if (groupBy === 'file_type') {
+      materials.forEach(material => {
+        const ext = material.file_format.toUpperCase();
+        if (!grouped[ext]) grouped[ext] = [];
+        grouped[ext].push(material);
+      });
+    } else if (groupBy === 'file_name') {
+      materials.forEach(material => {
+        // 按文件名首字母分组
+        const firstChar = material.name.charAt(0).toUpperCase();
+        const key = /[A-Z]/.test(firstChar) ? firstChar : /[0-9]/.test(firstChar) ? '0-9' : '其他';
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(material);
+      });
+    }
+
+    return grouped;
+  };
+
+  const groupedMaterials = groupMaterials();
+
   // 渲染预览内容
   const renderPreviewContent = () => {
     if (!previewMaterial) return null;
@@ -390,6 +426,26 @@ export default function MaterialLibraryPage() {
             {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
 
+          {/* 排列方式选择器 - 仅在已归档文件标签页显示 */}
+          {activeTab === 'archive' && (
+            <>
+              <div className="h-6 w-px bg-gray-300"></div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-700">排列方式：</span>
+                <select
+                  className="h-9 px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  value={groupBy}
+                  onChange={(e) => setGroupBy(e.target.value as 'none' | 'tax_id' | 'file_type' | 'file_name')}
+                >
+                  <option value="none">默认排列</option>
+                  <option value="tax_id">按企业税号归集</option>
+                  <option value="file_type">按文件类型归集</option>
+                  <option value="file_name">按文件名归集</option>
+                </select>
+              </div>
+            </>
+          )}
+
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <Input
@@ -414,8 +470,40 @@ export default function MaterialLibraryPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {materials.map((file) => (
+        <div className="space-y-8">
+          {Object.entries(groupedMaterials).map(([groupName, groupFiles]) => (
+            <div key={groupName}>
+              {/* 分组标题 - 仅在非默认排列时显示 */}
+              {groupBy !== 'none' && (
+                <div className="mb-4 flex items-center gap-3">
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {groupBy === 'tax_id' && groupName !== '未分类' ? (
+                      <span>
+                        <span className="text-gray-500 text-sm font-normal">税号: </span>
+                        {groupName}
+                      </span>
+                    ) : groupBy === 'file_type' ? (
+                      <span>
+                        <span className="text-gray-500 text-sm font-normal">文件类型: </span>
+                        {groupName}
+                      </span>
+                    ) : groupBy === 'file_name' ? (
+                      <span>
+                        <span className="text-gray-500 text-sm font-normal">文件名: </span>
+                        {groupName}
+                      </span>
+                    ) : (
+                      groupName
+                    )}
+                  </h3>
+                  <div className="flex-1 h-px bg-gray-200"></div>
+                  <span className="text-sm text-gray-500">{groupFiles.length} 个文件</span>
+                </div>
+              )}
+              
+              {/* 文件网格 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {groupFiles.map((file) => (
             <Card key={file.id} className="hover:shadow-md transition-shadow group relative">
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
@@ -504,6 +592,9 @@ export default function MaterialLibraryPage() {
                 </div>
               </CardContent>
             </Card>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       )}
